@@ -1,0 +1,42 @@
+---
+import Service from '../layouts/Service.astro';
+import { site } from '../config/site';
+---
+<Service
+  slug="reseaux-cablage"
+  metaTitle="Réseaux et câblage courant faible à Nice — LDCONNECT"
+  metaDescription="Câblage de réseaux de communication, prises réseau, brassage en baie, raccordement des équipements, organisation des câbles et diagnostic. LDCONNECT à Nice."
+  h1="Des connexions réseau jusqu’à vos équipements."
+  intro={[
+    'LDCONNECT tire les câbles de communication, pose les prises réseau, organise le brassage et raccorde vos équipements : box, switch, bornes Wi-Fi, téléphones, caméras, imprimantes.',
+    'Le câblage courant faible regroupe ces liaisons à basse tension, distinctes de l’installation électrique du bâtiment.',
+  ]}
+  situations={[
+    'Une pièce, un bureau ou un atelier n’a pas de prise réseau et le Wi-Fi ne suffit pas.',
+    'Les câbles derrière la box ou dans le placard technique ne sont plus identifiables.',
+    'Un local est aménagé ou réorganisé et les postes de travail changent de place.',
+    'Une prise réseau ne fonctionne plus, ou une liaison fonctionne par intermittence.',
+    'Des équipements (caméras, bornes, téléphones IP) doivent être raccordés au réseau existant.',
+  ]}
+  included={[
+    { title: 'Tirage des câbles', text: 'Passage des câbles réseau (cuivre ou fibre selon les distances) en apparent, sous gaine, en goulotte ou en faux plafond, avec les fixations nécessaires.' },
+    { title: 'Prises réseau', text: 'Pose et raccordement des prises murales ou de sol, contrôle de chaque liaison et étiquetage.' },
+    { title: 'Brassage', text: 'Le brassage désigne l’organisation et la connexion des câbles à l’intérieur de la baie ou du coffret réseau : panneaux de brassage, cordons, repérage. Il permet de retrouver et de modifier chaque liaison sans tout démonter.' },
+    { title: 'Raccordement des équipements', text: 'Connexion des box, switchs, bornes Wi-Fi, téléphones et autres équipements réseau, avec vérification du fonctionnement.' },
+    { title: 'Organisation et repérage', text: 'Rangement des câbles, étiquetage des liaisons et des prises, mise à jour du repérage pour les interventions futures.' },
+    { title: 'Diagnostic et réparation', text: 'Test des liaisons défectueuses, remplacement des prises, connecteurs ou tronçons de câble concernés.' },
+  ]}
+  prepare={[
+    'Le nombre de prises souhaitées et les pièces concernées.',
+    'L’emplacement de la box ou de la baie réseau, et son état actuel.',
+    'Les équipements à raccorder (caméras, bornes Wi-Fi, téléphones, postes).',
+    'Pour une panne : quelle prise ou quelle liaison est concernée et depuis quand.',
+  ]}
+  faq={[
+    { q: 'Qu’est-ce que le brassage ?', a: 'Le brassage est l’organisation et la connexion des câbles à l’intérieur de la baie ou du coffret réseau. Chaque câble venant d’une prise arrive sur un panneau de brassage ; des cordons courts relient ensuite chaque port au switch ou à la box. Un brassage propre et repéré facilite les modifications et les dépannages.' },
+    { q: 'Pouvez-vous améliorer la couverture Wi-Fi ?', a: 'LDCONNECT peut tirer les câbles et raccorder des bornes Wi-Fi aux emplacements que vous choisissez, ce qui améliore généralement la couverture. La qualité du Wi-Fi dépend aussi des murs, des équipements et de leur configuration : aucune couverture n’est garantie à l’avance.' },
+    { q: 'Gérez-vous aussi le parc informatique ou la sécurité informatique ?', a: 'Non. LDCONNECT intervient sur le câblage, les prises et le raccordement physique des équipements. L’administration des serveurs, des postes et la sécurité informatique relèvent d’un prestataire informatique.' },
+  ]}
+  ctaLabel="Préparer mon installation réseau"
+  photo={site.photos.reseaux}
+/>

@@ -1,0 +1,22 @@
+---
+import { site } from '../config/site';
+interface Props { href: string; }
+const { href } = Astro.props;
+---
+<div class="mobile-cta" aria-label="Actions rapides">
+  <div class="wrap mobile-cta__inner">
+    <a class="btn btn--primary mobile-cta__btn" href={href}>Demander un devis</a>
+    {site.contact.phone && <a class="btn btn--secondary mobile-cta__btn" href={`tel:${site.contact.phone}`}>Appeler</a>}
+  </div>
+</div>
+
+<style>
+  .mobile-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--c-bg); border-top: 1px solid var(--c-rule);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .mobile-cta__inner { display: flex; gap: var(--s-2); padding-block: 12px; }
+  .mobile-cta__btn { flex: 1 1 auto; justify-content: center; }
+  @media (min-width: 1024px) { .mobile-cta { display: none; } }
+</style>

@@ -1,0 +1,93 @@
+---
+import Logo from './Logo.astro';
+import { services } from '../config/services';
+import { site } from '../config/site';
+import PhoneLinks from './PhoneLinks.astro';
+import SocialIcon from './SocialIcon.astro';
+
+const hasContact = Boolean(site.contact.phones.length || site.contact.email || site.contact.address);
+---
+<footer class="site-footer on-dark">
+  <div class="wrap site-footer__grid">
+    <div class="site-footer__brand">
+      {site.logo.dark ? <img src={site.logo.dark.src} alt={site.logo.dark.alt} width={site.logo.dark.width} height={site.logo.dark.height} loading="lazy" class="site-footer__logo" /> : <Logo variant="footer" tone="dark" />}
+      <p class="site-footer__desc">
+        Fibre optique, réseaux de communication, câblage courant faible, vidéosurveillance et sécurité électronique. Installation, raccordement, maintenance et dépannage à {site.city}.
+      </p>
+    </div>
+
+    <nav class="site-footer__col" aria-labelledby="footer-services">
+      <p class="eyebrow site-footer__label" id="footer-services">Expertises</p>
+      <ul class="list-plain site-footer__list">
+        {services.map((s) => <li><a href={`/${s.slug}`}>{s.nav}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-footer__col">
+      <p class="eyebrow site-footer__label" id="footer-contact">Contact</p>
+      <ul class="list-plain site-footer__list" aria-labelledby="footer-contact">
+        <PhoneLinks variant="list" />
+        {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
+        {site.contact.address && <li>{site.contact.address}</li>}
+        {!site.contact.address && <li>{site.city}, {site.country}</li>}
+        {site.contact.mapUrl && <li><a href={site.contact.mapUrl} rel="noopener">Voir sur une carte</a></li>}
+        {site.hours && <li>{site.hours}</li>}
+        <li><a href="/contact">Demander un devis</a></li>
+      </ul>
+
+      {site.socials.length > 0 && (
+        <>
+          <p class="eyebrow site-footer__label site-footer__label--social" id="footer-social">Suivre LDCONNECT</p>
+          <ul class="list-plain site-footer__social" aria-labelledby="footer-social">
+            {site.socials.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  <SocialIcon name={s.name} />
+                  <span>{s.name}</span><span class="visually-hidden"> — {s.handle} (nouvelle fenêtre)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  </div>
+
+  <div class="wrap site-footer__bottom">
+    <p class="small">© {new Date().getFullYear()} {site.brand} · {site.city}</p>
+    <ul class="list-plain site-footer__legal small">
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: var(--s-7) var(--s-5); }
+  .site-footer__grid { display: grid; gap: var(--s-6); }
+  @media (min-width: 768px) { .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr; gap: var(--s-6); } }
+  .site-footer__logo { height: 176px; width: auto; margin: -16px 0 0 -14px; }
+  .site-footer__desc { margin-top: var(--s-4); max-width: 30em; color: #C3C9D1; font-size: 1rem; }
+  .site-footer__label { color: #C3C9D1; margin-bottom: var(--s-3); }
+  /* :global so the rules also reach the <li>/<a> rendered by <PhoneLinks />,
+     which carries its own scope id and would otherwise be missed. */
+  .site-footer__list :global(li) { padding-block: 0.3em; }
+  .site-footer__list :global(a) { text-decoration: none; padding-block: 0.25em; display: inline-block; }
+  .site-footer__list :global(a:hover) { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .site-footer__label--social { margin-top: var(--s-4); }
+  .site-footer__social { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+  /* :global so the rules reach the <svg> rendered by <SocialIcon />. */
+  .site-footer__social :global(a) { display: inline-flex; align-items: center; gap: 0.5em; text-decoration: none; padding-block: 0.25em; }
+  .site-footer__social :global(a:hover span) { text-decoration: underline; text-underline-offset: 0.2em; }
+  .site-footer__social :global(a:hover .social-icon) { color: var(--c-accent); }
+  .site-footer__social :global(.social-icon) { transition: color 150ms ease; }
+  .site-footer__bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3);
+    margin-top: var(--s-6); padding-top: var(--s-4);
+  }
+  .site-footer__bottom::before { content: ''; display: block; width: 100%; height: 1px; background: #2A323B; margin-bottom: var(--s-3); }
+  .site-footer__bottom p, .site-footer__legal { color: #C3C9D1; }
+  .site-footer__legal { display: flex; gap: var(--s-4); }
+  .site-footer__legal a { display: inline-block; padding-block: 0.4em; }
+</style>

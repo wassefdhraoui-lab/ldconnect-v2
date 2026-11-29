@@ -1,0 +1,32 @@
+---
+/**
+ * Renders the published phone lines as tap-to-call links.
+ *
+ * `list`   — one <li> per line, for use inside an existing <ul>.
+ * `inline` — the lines run into a sentence, separated by commas.
+ *
+ * Renders nothing when no number is configured, so callers never need to guard.
+ */
+import { site } from '../config/site';
+
+interface Props { variant?: 'list' | 'inline'; linkClass?: string }
+const { variant = 'list', linkClass } = Astro.props;
+const phones = site.contact.phones;
+---
+{variant === 'list'
+  ? phones.map((p) => (
+      <li>
+        {p.name && <span class="phone-name muted">{p.name}</span>}
+        <a class:list={[linkClass]} href={`tel:${p.number}`} aria-label={p.name ? `Appeler ${p.name} au ${p.display}` : undefined}>{p.display}</a>
+      </li>
+    ))
+  : phones.map((p, i) => (
+      // Kept on one line: a newline here becomes a text node and would put a
+      // space before the comma, which is wrong in French typography.
+      <>{i > 0 ? ', ' : ''}{p.name ? `${p.name} au ` : ''}<a href={`tel:${p.number}`}>{p.display}</a></>
+    ))}
+
+<style>
+  /* Colour comes from the global `muted` class, so the dark footer override applies. */
+  .phone-name::after { content: ' — '; }
+</style>

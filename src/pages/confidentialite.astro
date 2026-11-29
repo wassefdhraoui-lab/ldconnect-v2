@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { site } from '../config/site';
+
+const legal = site.legal;
+const privacyContact = 'contactldconnect06@gmail.com';
+---
+<Base title="Politique de confidentialité — LDCONNECT" description="Comment LD CONNECT traite les données transmises par le formulaire de contact : finalités, base légale, destinataires, conservation et droits." path="/confidentialite">
+  <div class="wrap legal">
+    <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'Confidentialité' }]} />
+    <h1 class="h1 mt-5">Politique de confidentialité</h1>
+    <p class="lead mt-4">Ce site sert à décrire les prestations de {site.brand} et à recevoir vos demandes. Il ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience ni de publicité.</p>
+
+    <div class="prose legal__body">
+      <p><strong>Dernière mise à jour : <time datetime="2026-11-28">28 novembre 2026</time></strong></p>
+      <p>LD CONNECT accorde une importance particulière à la protection des données personnelles et au respect de la vie privée des utilisateurs de son site internet.</p>
+      <p>La présente politique de confidentialité décrit les modalités de collecte, de traitement, de conservation et de protection des données personnelles, conformément au Règlement général sur la protection des données (RGPD – règlement UE 2016/679) et à la loi Informatique et Libertés.</p>
+
+      <h2 class="h3">1. Responsable du traitement</h2>
+      <p>Le responsable du traitement des données personnelles est :</p>
+      <p>
+        <strong>{legal.legalName.value} — {legal.legalForm}</strong><br />
+        {legal.registeredOffice}<br />
+        SIREN : {legal.siren.value}<br />
+        {'siret' in legal && typeof legal.siret === 'string' && <>SIRET : {legal.siret}<br /></>}
+        E-mail : <a href={`mailto:${privacyContact}`}>{privacyContact}</a>
+      </p>
+
+      <h2 class="h3">2. Données personnelles collectées</h2>
+      <p>Dans le cadre de l’utilisation du formulaire de contact et de demande de devis, LD CONNECT peut collecter les données suivantes :</p>
+      <ul>
+        <li>Nom renseigné dans le formulaire</li>
+        <li>Adresse électronique</li>
+        <li>Numéro de téléphone</li>
+        <li>Nom de l’entreprise, le cas échéant</li>
+        <li>Profil du demandeur</li>
+        <li>Commune ou code postal</li>
+        <li>Service recherché</li>
+        <li>Nature de la demande</li>
+        <li>Description du projet ou de l’intervention souhaitée</li>
+        <li>Documents, photographies et autres pièces jointes volontairement transmis</li>
+      </ul>
+      <p>Des données techniques peuvent également être traitées pour assurer le fonctionnement et la sécurité du site, notamment l’adresse IP, les informations relatives aux requêtes, les identifiants techniques, les dates de transmission et les indicateurs de détection des messages indésirables.</p>
+      <p>Les champs obligatoires sont identifiés dans le formulaire. L’absence de certaines informations peut empêcher LD CONNECT de traiter la demande.</p>
+      <p>Les utilisateurs sont invités à ne transmettre aucune donnée sensible ou document personnel qui ne serait pas nécessaire au traitement de leur demande.</p>
+
+      <h2 class="h3">3. Finalités et bases légales du traitement</h2>
+      <p>Les données personnelles sont traitées pour les finalités suivantes.</p>
+
+      <h3>Gestion des demandes de contact et de devis</h3>
+      <ul>
+        <li>Réception et traitement des demandes</li>
+        <li>Communication avec les clients et prospects</li>
+        <li>Analyse des besoins</li>
+        <li>Préparation des devis</li>
+        <li>Organisation et suivi des interventions</li>
+      </ul>
+      <p>Ces traitements reposent sur l’exécution de mesures précontractuelles prises à la demande de l’utilisateur ou sur l’exécution d’un contrat, conformément à l’article 6, paragraphe 1, point b du RGPD, lorsque cette base légale est applicable.</p>
+      <p>Le traitement des demandes générales repose sur l’intérêt légitime de LD CONNECT à répondre aux sollicitations reçues.</p>
+
+      <h3>Gestion administrative et organisation interne</h3>
+      <p>Les données peuvent être utilisées pour organiser les dossiers clients, assurer leur suivi, conserver les échanges nécessaires et coordonner les interventions.</p>
+      <p>Ces traitements reposent sur l’exécution du contrat ou sur l’intérêt légitime de LD CONNECT à assurer la gestion de son activité.</p>
+
+      <h3>Sécurité et bon fonctionnement du site</h3>
+      <p>Certaines données techniques sont traitées afin de prévenir les abus, les messages indésirables, les tentatives de fraude, les transmissions en double et les incidents techniques.</p>
+      <p>Ces traitements reposent sur l’intérêt légitime de LD CONNECT à protéger son site internet, ses utilisateurs et ses systèmes informatiques.</p>
+
+      <h3>Respect des obligations légales</h3>
+      <p>Certaines données peuvent être conservées ou communiquées lorsque cela est nécessaire au respect des obligations légales, administratives, fiscales ou comptables applicables à LD CONNECT.</p>
+
+      <h2 class="h3">4. Traitement automatisé des demandes</h2>
+      <p>Afin de faciliter le suivi des demandes et d’assurer la continuité de leur traitement, LD CONNECT utilise un système automatisé de gestion des demandes.</p>
+      <p>Lorsqu’un utilisateur transmet une demande :</p>
+      <ul>
+        <li>Le serveur du site vérifie les informations et attribue un identifiant technique unique à la demande.</li>
+        <li>Lorsque l’automatisation est activée, la demande et ses pièces jointes sont enregistrées dans une base Supabase pour permettre leur reprise en cas d’incident.</li>
+        <li>La demande est transmise par courrier électronique à LD CONNECT.</li>
+        <li>Lorsque l’automatisation est activée et que le serveur de messagerie a accepté l’envoi, le système enregistre la demande dans Google Sheets via Google Apps Script.</li>
+        <li>Le système conserve les éventuelles pièces jointes de la demande dans un dossier Google Drive dont l’accès dépend des autorisations de l’espace de stockage de LD CONNECT.</li>
+      </ul>
+      <p>En cas d’incident technique, le système peut reprendre l’enregistrement de la demande et de ses pièces jointes. Il utilise le même identifiant pour éviter les doublons.</p>
+      <p>Ce traitement automatisé ne constitue pas une prise de décision produisant des effets juridiques ou affectant significativement l’utilisateur au sens de l’article 22 du RGPD.</p>
+      <p>Les décisions commerciales, les devis et les interventions restent sous la responsabilité de LD CONNECT.</p>
+
+      <h2 class="h3">5. Destinataires des données</h2>
+      <p>Les données personnelles sont destinées aux personnes habilitées au sein de LD CONNECT, dans la limite de leurs fonctions et des besoins liés au traitement des demandes.</p>
+      <p>LD CONNECT utilise également des prestataires techniques pour assurer le fonctionnement de ses services.</p>
+      <div class="legal__table">
+        <table>
+          <thead>
+            <tr><th scope="col">Prestataire</th><th scope="col">Utilisation</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Vercel</th><td>Hébergement du site internet et exécution des services techniques</td></tr>
+            <tr><th scope="row">Google</th><td>Messagerie électronique, traitement automatisé, gestion des demandes et stockage des documents</td></tr>
+            <tr><th scope="row">Supabase</th><td>Conservation temporaire des demandes et gestion de la reprise après incident technique</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ces prestataires peuvent traiter certaines données nécessaires à la fourniture de leurs services.</p>
+      <p>Les données peuvent également être communiquées aux autorités compétentes lorsqu’une obligation légale l’exige.</p>
+      <p>LD CONNECT ne vend ni ne loue les données personnelles collectées.</p>
+
+      <h2 class="h3">6. Transferts de données hors de l’Union européenne</h2>
+      <p>Certains prestataires techniques utilisés par LD CONNECT disposent d’infrastructures ou de services susceptibles d’entraîner des traitements de données en dehors de l’Espace économique européen.</p>
+      <p>Lorsque de tels transferts interviennent, ils doivent être encadrés conformément aux articles 44 et suivants du RGPD, notamment au moyen d’une décision d’adéquation de la Commission européenne ou de clauses contractuelles types et, lorsque cela est nécessaire, de mesures complémentaires de protection.</p>
+      <p>Les utilisateurs peuvent demander des informations complémentaires sur les garanties applicables à ces transferts en contactant LD CONNECT.</p>
+
+      <h2 class="h3">7. Durée de conservation des données</h2>
+      <p>Les durées et critères de conservation prévus dépendent des finalités du traitement.</p>
+      <div class="legal__table">
+        <table>
+          <thead>
+            <tr><th scope="col">Catégorie de données</th><th scope="col">Durée de conservation prévue</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Demandes de contact et de devis sans suite</th><td>12 mois à compter du dernier échange</td></tr>
+            <tr><th scope="row">Données relatives aux clients</th><td>Pendant la durée de la relation contractuelle, puis selon les obligations légales et les besoins légitimes de conservation</td></tr>
+            <tr><th scope="row">Pièces jointes</th><td>Pendant la durée nécessaire au traitement de la demande ou à l’exécution de la prestation</td></tr>
+            <tr><th scope="row">Données temporaires d’automatisation</th><td>Jusqu’à la confirmation du traitement ou, en cas d’incident, pendant la durée nécessaire à sa résolution</td></tr>
+            <tr><th scope="row">Métadonnées de traitement des demandes terminées</th><td>90 jours, sous réserve des éléments nécessaires à la prévention des doublons</td></tr>
+            <tr><th scope="row">Journaux techniques et données de sécurité</th><td>Pendant la durée strictement nécessaire à la sécurité et à la résolution des incidents</td></tr>
+            <tr><th scope="row">Documents comptables et factures</th><td>Selon les durées légales applicables, notamment 10 ans pour les pièces comptables concernées</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Lorsque le système confirme le traitement d’une demande, il efface de la base d’automatisation active la copie des informations et le contenu des fichiers. Les métadonnées de suivi et les éléments de prévention des doublons peuvent être conservés après cet effacement.</p>
+      <p>Certaines données peuvent subsister temporairement dans des sauvegardes techniques, conformément aux modalités de conservation des prestataires concernés.</p>
+
+      <h2 class="h3">8. Sécurité des données</h2>
+      <p>LD CONNECT met en œuvre des mesures techniques et organisationnelles adaptées afin de protéger les données personnelles contre l’accès non autorisé, la perte, la modification ou la divulgation.</p>
+      <p>Ces mesures comprennent notamment :</p>
+      <ul>
+        <li>L’utilisation de connexions sécurisées HTTPS</li>
+        <li>L’authentification des communications entre les services techniques</li>
+        <li>La restriction des accès aux espaces de stockage selon les autorisations configurées</li>
+        <li>La validation des informations et fichiers transmis</li>
+        <li>La prévention des doublons et des messages indésirables</li>
+        <li>Des mécanismes de récupération en cas d’incident technique</li>
+      </ul>
+      <p>Les environnements de développement sont réservés aux essais avec des données fictives et doivent rester distincts de la production.</p>
+      <p>Malgré ces précautions, aucun système informatique ne peut garantir une sécurité absolue.</p>
+
+      <h2 class="h3">9. Cookies et traceurs</h2>
+      <p>Le site n’intègre pas de traceur publicitaire, d’outil de mesure d’audience ni de contenu tiers embarqué. Les polices sont hébergées sur le site. Le formulaire utilise un jeton technique pour limiter les envois automatisés et n’enregistre pas les données saisies dans un espace de stockage du navigateur.</p>
+      <p>Les cookies et mécanismes de stockage strictement nécessaires au fonctionnement et à la sécurité du site peuvent être utilisés sans consentement préalable, dans les conditions prévues par la réglementation applicable.</p>
+      <p>Les cookies publicitaires, les traceurs non exemptés de mesure d’audience et les autres dispositifs non essentiels, lorsqu’ils sont utilisés, sont soumis au consentement préalable de l’utilisateur.</p>
+      <p>L’utilisateur peut modifier ses préférences ou retirer son consentement lorsque des traceurs soumis au consentement sont mis en place.</p>
+
+      <h2 class="h3">10. Droits des utilisateurs</h2>
+      <p>Conformément au RGPD, toute personne concernée dispose, dans les conditions prévues par la réglementation, des droits suivants :</p>
+      <ul>
+        <li>Droit d’accès à ses données personnelles</li>
+        <li>Droit de rectification</li>
+        <li>Droit à l’effacement</li>
+        <li>Droit à la limitation du traitement</li>
+        <li>Droit d’opposition</li>
+        <li>Droit à la portabilité des données, lorsqu’il est applicable</li>
+        <li>Droit de retirer son consentement à tout moment lorsque le traitement repose sur celui-ci</li>
+      </ul>
+      <p>Ces droits peuvent être exercés en adressant une demande à <strong><a href={`mailto:${privacyContact}`}>{privacyContact}</a></strong>, ou par courrier à l’adresse suivante :</p>
+      <p>LD CONNECT<br />42 Route de Turin<br />06300 Nice, France</p>
+      <p>LD CONNECT répond aux demandes dans les délais prévus par le RGPD, en principe dans un délai d’un mois suivant leur réception.</p>
+
+      <h2 class="h3">11. Droit d’introduire une réclamation</h2>
+      <p>Si l’utilisateur estime que le traitement de ses données personnelles ne respecte pas la réglementation applicable, il peut introduire une réclamation auprès de la Commission nationale de l’informatique et des libertés (CNIL).</p>
+      <p>Site internet : <a href="https://www.cnil.fr">www.cnil.fr</a></p>
+
+      <h2 class="h3">12. Modification de la politique de confidentialité</h2>
+      <p>LD CONNECT se réserve le droit de modifier la présente politique de confidentialité afin de tenir compte des évolutions légales, réglementaires, techniques ou organisationnelles.</p>
+      <p>La version applicable est celle publiée sur le site internet.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .legal { padding-block: var(--s-4) var(--s-8); max-width: calc(760px + 2 * var(--gutter)); overflow-wrap: anywhere; }
+  .legal__body { margin-top: var(--s-5); }
+  .legal__table { overflow-x: auto; }
+  .legal__body h3 { font-size: 1.125rem; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; text-align: left; background: var(--c-surface); }
+  thead { background: var(--c-stone); }
+  th:first-child { width: 33%; }
+  th, td { padding: 0.6em clamp(.45rem, 1.5vw, .85rem); vertical-align: top; border-bottom: 1px solid var(--c-rule); }
+  @media (max-width: 480px) { table { font-size: .9375rem; } }
+</style>

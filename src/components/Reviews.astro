@@ -1,0 +1,129 @@
+---
+/**
+ * Review marquee: cards travel steadily from left to right and loop forever.
+ *
+ * How the seam is hidden: the track holds the cards twice and slides by exactly
+ * half its width, so the copy lands where the original started. The trailing
+ * padding matches the gap, which makes that half land on a card edge rather
+ * than mid-gap. The duplicate is hidden from assistive technology so the
+ * reviews are not announced twice.
+ *
+ * No JavaScript. Motion pauses on hover and on keyboard focus, and is replaced
+ * by an ordinary scrollable row when the visitor asks for reduced motion.
+ */
+import { googleReviewUrl, reviews, type Review } from '../config/reviews';
+
+interface Props {
+  heading?: string;
+  items?: Review[];
+  reviewUrl?: string | null;
+  /** Seconds for one full pass. Longer = slower. */
+  duration?: number;
+  /** Background helper, e.g. "bg-stone", so the band separates from its neighbours. */
+  class?: string;
+}
+const { heading = 'Ce qu’en disent les clients', duration = 60, class: className, items = reviews, reviewUrl = googleReviewUrl } = Astro.props;
+
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
+---
+{(items.length > 0 || reviewUrl) && (
+  <section class:list={['reviews', className, { 'reviews--invitation': items.length === 0 }]} aria-labelledby="reviews-h">
+    <div class="wrap">
+      <h2 class="h2" id="reviews-h">{items.length ? heading : 'Votre avis sur LD CONNECT'}</h2>
+      {reviewUrl && <a class="btn btn--secondary reviews__google mt-3" href={reviewUrl} target="_blank" rel="noopener noreferrer">
+        Donner mon avis sur Google <span aria-hidden="true">↗</span><span class="visually-hidden"> (nouvel onglet)</span>
+      </a>}
+    </div>
+
+    {items.length > 0 && <div class="reviews__viewport" tabindex="0" role="region" aria-label="Commentaires des clients">
+      <div class="reviews__track" style={`--marquee-duration:${duration}s`}>
+        {[false, true].map((isClone) => (
+          <ul class="list-plain reviews__group" aria-hidden={isClone ? 'true' : undefined}>
+            {items.map((r) => (
+              <li class="review">
+                <p class="review__stars" role="img" aria-label={`${r.rating} étoiles sur 5`}>
+                  {stars(r.rating).map((on) => (
+                    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" class={on ? 'is-on' : 'is-off'}>
+                      <path d="M12 17.27 5.82 21l1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63 7.19.61-5.46 4.73L18.18 21z" fill="currentColor" />
+                    </svg>
+                  ))}
+                </p>
+                <blockquote class="review__text"><p>{r.text}</p></blockquote>
+                <p class="review__who">
+                  <span class="review__name">{r.authorUrl ? <a href={r.authorUrl} tabindex={isClone ? -1 : undefined}>{r.name}</a> : r.name}</span>
+                  {r.reviewUrl ? <a class="review__town" href={r.reviewUrl} tabindex={isClone ? -1 : undefined} translate="no">{r.source}</a>
+                    : <span class="review__town" translate="no">{r.source}</span>}
+                  {r.visitDate && <span class="review__town">Visite : {r.visitDate}</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>}
+  </section>
+)}
+
+<style>
+  .reviews { padding-block: var(--s-7); overflow: hidden; }
+  @media (min-width: 768px) { .reviews { padding-block: var(--s-8); } }
+
+  .reviews.reviews--invitation { padding-block: var(--s-5); }
+  .reviews__viewport:focus-visible .reviews__track { animation-play-state: paused; }
+
+  /* Fades the cards out at both edges so they leave the page rather than
+     stopping dead against it. */
+  .reviews__viewport {
+    margin-top: var(--s-5);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .reviews__track {
+    --gap: var(--s-4);
+    display: flex;
+    gap: var(--gap);
+    width: max-content;
+    padding-right: var(--gap);
+    animation: marquee var(--marquee-duration, 60s) linear infinite;
+    will-change: transform;
+  }
+  .reviews__group { display: flex; gap: var(--gap); }
+
+  /* Travels left to right: starts shifted back by one copy and moves forward. */
+  @keyframes marquee {
+    from { transform: translate3d(-50%, 0, 0); }
+    to   { transform: translate3d(0, 0, 0); }
+  }
+
+  .reviews__viewport:hover .reviews__track,
+  .reviews__track:focus-within { animation-play-state: paused; }
+
+  .review {
+    flex: 0 0 auto;
+    width: min(20rem, 78vw);
+    display: flex; flex-direction: column; gap: var(--s-3);
+    padding: var(--s-4);
+    background: var(--c-white);
+    border: 1px solid var(--c-rule);
+    border-radius: var(--radius);
+  }
+  .review__stars { display: flex; gap: 0.15em; line-height: 0; }
+  .review__stars .is-on { color: var(--c-accent); }
+  .review__stars .is-off { color: var(--c-rule); }
+  .review__text { margin: 0; }
+  .review__text p { font-size: 1rem; line-height: 1.55; }
+  .review__text p::before { content: '« '; }
+  .review__text p::after { content: ' »'; }
+  .review__who { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.5em; align-items: baseline; font-size: 0.9375rem; }
+  .review__name { font-weight: 600; }
+  .review__town { color: var(--c-muted); }
+  .review__town::before { content: '· '; }
+
+  /* No crawling text for visitors who ask for less motion: the row becomes an
+     ordinary one they can scroll themselves, and the duplicate is dropped. */
+  @media (prefers-reduced-motion: reduce) {
+    .reviews__track { animation: none; width: auto; overflow-x: auto; padding-bottom: var(--s-2); }
+    .reviews__group[aria-hidden='true'] { display: none; }
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+/**
+ * Brand device: three routed lines with right-angle turns and small
+ * termination points. Flat, quiet, decorative — hidden from assistive tech.
+ * Lines draw themselves when the motif enters the viewport; the accent line
+ * carries a slow travelling signal dot. Both are disabled under reduced motion.
+ */
+interface Props { variant?: 'hero' | 'panel' | 'wide'; class?: string; }
+const { variant = 'hero', class: className } = Astro.props;
+const viewBox = variant === 'wide' ? '0 0 1200 240' : '0 0 600 520';
+---
+{variant === 'wide' ? (
+  <svg class:list={['motif', 'motif--wide', className]} data-motif viewBox={viewBox} aria-hidden="true" focusable="false" preserveAspectRatio="none">
+    <g fill="none" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
+      <path class="draw" d="M0 60 H420 V150 H860 V60 H1200" stroke="var(--c-rule)" pathLength="1" />
+      <path class="draw draw--2" d="M0 120 H300 V200 H1200" stroke="var(--c-ink)" pathLength="1" />
+      <path class="draw draw--3" id="wide-accent" d="M0 180 H180 V90 H640 V180 H1200" stroke="var(--c-accent)" pathLength="1" />
+    </g>
+    <g fill="var(--c-ink)" class="ends">
+      <rect x="296" y="116" width="8" height="8" />
+      <rect x="856" y="56" width="8" height="8" fill="var(--c-rule)" />
+    </g>
+    <circle class="ends" cx="640" cy="135" r="6" fill="var(--c-bg)" stroke="var(--c-accent)" stroke-width="3" />
+  </svg>
+) : (
+  <svg class:list={['motif', `motif--${variant}`, className]} data-motif viewBox={viewBox} aria-hidden="true" focusable="false">
+    <g fill="none" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
+      <path class="draw" d="M40 470 H300 V330 H560" stroke="var(--c-rule)" pathLength="1" />
+      <path class="draw draw--2" d="M40 80 H260 V250 H520" stroke="var(--c-ink)" pathLength="1" />
+      <path class="draw draw--3" d="M40 180 H180 V410 H400 V480" stroke="var(--c-accent)" pathLength="1" />
+    </g>
+    <g fill="var(--c-ink)">
+      <rect x="32" y="72" width="16" height="16" />
+      <rect x="32" y="172" width="16" height="16" fill="var(--c-accent)" />
+      <rect x="32" y="462" width="16" height="16" fill="var(--c-rule)" />
+    </g>
+    <g class="ends" fill="var(--c-bg)" stroke-width="3">
+      <circle cx="528" cy="250" r="8" stroke="var(--c-ink)" />
+      <circle cx="400" cy="488" r="8" stroke="var(--c-accent)" />
+      <circle cx="568" cy="330" r="8" stroke="var(--c-rule)" />
+    </g>
+    {variant === 'hero' && (
+      <circle class="pulse" r="5" fill="var(--c-accent)">
+        <animateMotion dur="7s" begin="2.2s" repeatCount="indefinite" path="M40 180 H180 V410 H400 V480" keyPoints="0;1" keyTimes="0;1" calcMode="linear" />
+      </circle>
+    )}
+  </svg>
+)}
+
+<style>
+  .motif { width: 100%; height: auto; }
+  .motif--hero { max-width: 560px; }
+  .motif--panel { max-width: 420px; }
+  .motif--wide { width: 100%; height: 140px; }
+  @media (min-width: 768px) { .motif--wide { height: 200px; } }
+
+  /* Line drawing: hidden until the motif is in view, then drawn in sequence. */
+  .motif .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .motif .ends { opacity: 0; transition: opacity 200ms ease; }
+  .motif .pulse { opacity: 0; transition: opacity 200ms ease; }
+  .motif.is-visible .draw { animation: draw 1s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .motif.is-visible .draw--2 { animation-delay: 0.15s; }
+  .motif.is-visible .draw--3 { animation-delay: 0.3s; }
+  .motif.is-visible .ends { opacity: 1; transition: opacity 300ms ease 1.1s; }
+  .motif.is-visible .pulse { opacity: 1; transition: opacity 300ms ease 1.6s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motif .draw { stroke-dashoffset: 0; animation: none; }
+    .motif .ends { opacity: 1; transition: none; }
+    .motif .pulse { display: none; }
+  }
+</style>

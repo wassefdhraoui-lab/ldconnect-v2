@@ -1,0 +1,121 @@
+---
+import Base from './Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Faq from '../components/Faq.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import RoutingMotif from '../components/RoutingMotif.astro';
+import { serviceBySlug } from '../config/services';
+import { site, type Photo } from '../config/site';
+
+interface Props {
+  slug: string;
+  metaTitle: string;
+  metaDescription: string;
+  h1: string;
+  intro: string[];
+  situations: string[];
+  included: { title: string; text: string }[];
+  prepare: string[];
+  faq: { q: string; a: string }[];
+  ctaLabel: string;
+  photo?: Photo | null;
+}
+const { slug, metaTitle, metaDescription, h1, intro, situations, included, prepare, faq, ctaLabel, photo = null } = Astro.props;
+const service = serviceBySlug(slug)!;
+const contactHref = `/contact?besoin=${slug}`;
+---
+<Base title={metaTitle} description={metaDescription} path={`/${slug}`} mobileCta={contactHref}>
+  <header class="page-hero">
+    <div class="wrap">
+      <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'Expertises' }, { label: service.name }]} />
+      <div class="page-hero__grid">
+        <div class="page-hero__text">
+          <p class="eyebrow svc-hero__num"><span aria-hidden="true">{service.number} — </span>{service.name}</p>
+          <h1 class="h1">{h1}</h1>
+          <div class="svc-hero__intro">
+            {intro.map((p) => <p class="lead">{p}</p>)}
+          </div>
+          <slot name="after-intro" />
+          <div class="svc-hero__actions">
+            <a class="btn btn--primary" href={contactHref}>{ctaLabel}<span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="page-hero__visual">
+          {photo
+            ? <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager" decoding="async" />
+            : <RoutingMotif variant="panel" />}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section bg-white" aria-labelledby="sit-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="sit-h">Dans quelles situations ?</h2>
+      </div>
+      <ul class="list-check svc-list">
+        {situations.map((s) => <li data-reveal>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="inc-h">
+    <div class="wrap">
+      <h2 class="h2" id="inc-h">Ce que comprend l’intervention</h2>
+      <dl class="svc-included">
+        {included.map((it) => (
+          <div class="svc-included__row" data-reveal>
+            <dt class="h3">{it.title}</dt>
+            <dd>{it.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <slot name="after-included" />
+    </div>
+  </section>
+
+  <section class="section bg-stone" aria-labelledby="prep-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="prep-h">Pour préparer votre demande</h2>
+        <p class="mt-4 measure">Ces éléments permettent de définir l’intervention. Ils peuvent être indiqués dans le formulaire de contact.</p>
+      </div>
+      <ol class="svc-prepare">
+        {prepare.map((p) => <li>{p}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <div class="section">
+    <div class="wrap svc-faq"><Faq items={faq} /></div>
+  </div>
+
+  <ClosingCta ctaLabel={ctaLabel} ctaHref={contactHref} />
+</Base>
+
+<style>
+  .svc-hero__num { margin-bottom: var(--s-3); }
+  .svc-hero__intro { margin-top: var(--s-4); }
+  .svc-hero__intro > p + p { margin-top: 0.8em; }
+  .svc-hero__actions { margin-top: var(--s-5); }
+
+  .svc-list { font-size: 1.0625rem; }
+  @media (min-width: 768px) { .svc-list { font-size: 1.125rem; } }
+  .svc-list li + li { margin-top: 0.75em; }
+
+  .svc-included { margin-top: var(--s-5); border-top: 1px solid var(--c-rule); }
+  .svc-included__row { display: grid; gap: var(--s-2); padding-block: var(--s-4); border-bottom: 1px solid var(--c-rule); }
+  @media (min-width: 768px) { .svc-included__row { grid-template-columns: 5fr 7fr; gap: var(--s-6); } }
+  .svc-included__row dd { max-width: 36em; }
+
+  .svc-prepare { counter-reset: p; list-style: none; }
+  .svc-prepare li { position: relative; padding: 0.85em 0 0.85em 3rem; border-top: 1px solid var(--c-rule); counter-increment: p; }
+  .svc-prepare li:last-child { border-bottom: 1px solid var(--c-rule); }
+  .svc-prepare li::before {
+    content: counter(p, decimal-leading-zero);
+    position: absolute; left: 0; top: 0.95em;
+    font-family: var(--f-head); font-weight: 600; font-size: 1.25rem; line-height: 1; color: var(--c-accent);
+  }
+  .svc-faq { max-width: calc(880px + 2 * var(--gutter)); margin-inline: auto; }
+</style>

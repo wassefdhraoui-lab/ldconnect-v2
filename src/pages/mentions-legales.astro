@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { site } from '../config/site';
+
+const L = site.legal;
+const legalName = L.legalName.status === 'verified' ? L.legalName.value : null;
+const siren = L.siren.status === 'verified' ? L.siren.value : null;
+
+// Public copy only shows verified values. Anything missing is listed in the private checklist.
+const editorRows: { k: string; v: string | null }[] = [
+  { k: 'Dénomination', v: legalName },
+  { k: 'Forme juridique', v: L.legalForm },
+  { k: 'Capital social', v: L.capital },
+  { k: 'Siège social', v: L.registeredOffice },
+  { k: 'Immatriculation', v: L.rcs ?? (siren ? `SIREN ${siren}` : null) },
+  { k: 'Numéro de TVA intracommunautaire', v: L.vatNumber },
+  { k: 'Téléphone', v: site.contact.phoneDisplay },
+  { k: 'Adresse e-mail', v: site.contact.email },
+  { k: 'Directeur de la publication', v: L.publicationDirector },
+].filter((r) => r.v);
+
+const complete = Boolean(legalName && L.legalForm && L.registeredOffice && L.publicationDirector && L.host && (site.contact.email || site.contact.phone));
+---
+<Base title="Mentions légales — LDCONNECT" description="Informations légales relatives à l’éditeur et à l’hébergeur du site LDCONNECT." path="/mentions-legales">
+  <div class="wrap legal">
+    <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'Mentions légales' }]} />
+    <h1 class="h1 mt-5">Mentions légales</h1>
+
+    <div class="prose legal__body">
+      {!complete && (
+        <p class="legal__notice">Ces mentions sont en cours de finalisation. Les informations manquantes seront ajoutées avant la mise en ligne définitive du site.</p>
+      )}
+
+      <h2 class="h3">Éditeur du site</h2>
+      {editorRows.length > 0 ? (
+        <dl>
+          {editorRows.map((r) => (<><dt>{r.k}</dt><dd>{r.v}</dd></>))}
+        </dl>
+      ) : (
+        <p>Le site est édité par {site.brand}, établie à {site.city}.</p>
+      )}
+      {editorRows.length > 0 && !legalName && <p>Le site est édité sous la marque {site.brand}, établie à {site.city}.</p>}
+
+      <h2 class="h3">Hébergement</h2>
+      {L.host ? (
+        <dl>
+          <dt>Hébergeur</dt><dd>{L.host.name}</dd>
+          <dt>Adresse</dt><dd>{L.host.address}</dd>
+          <dt>Contact</dt><dd>{L.host.contact}</dd>
+        </dl>
+      ) : (
+        <p>Les coordonnées de l’hébergeur seront indiquées ici.</p>
+      )}
+
+      <h2 class="h3">Activité</h2>
+      <p>{site.brand} réalise des travaux d’installation, de raccordement, de maintenance et de dépannage sur les réseaux de communication (fibre optique, câblage courant faible), les systèmes de vidéosurveillance et les systèmes d’alarme. {site.brand} n’est pas fournisseur d’accès internet, ni fournisseur d’énergie, et ne propose pas de service de télésurveillance.</p>
+
+      <h2 class="h3">Médiation de la consommation</h2>
+      {L.mediator ? (
+        <p>Conformément aux articles L.611-1 et suivants du Code de la consommation, tout consommateur peut recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d’un litige avec {legalName ?? site.brand}. Médiateur désigné : {L.mediator.name}, {L.mediator.address}, <a href={L.mediator.url} rel="noopener">{L.mediator.url}</a>.</p>
+      ) : (
+        <p>Les coordonnées du médiateur de la consommation désigné seront indiquées ici.</p>
+      )}
+
+      <h2 class="h3">Propriété intellectuelle</h2>
+      <p>Les textes, la composition et les éléments graphiques de ce site sont la propriété de leur éditeur ou de leurs auteurs respectifs. Toute reproduction à des fins autres que la consultation privée nécessite un accord préalable.</p>
+      <p>Les polices Barlow Condensed et Public Sans sont utilisées sous licence SIL Open Font License 1.1.</p>
+
+      <h2 class="h3">Données personnelles</h2>
+      <p>Le traitement des données transmises par le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .legal { padding-block: var(--s-4) var(--s-8); max-width: calc(760px + 2 * var(--gutter)); }
+  .legal__body { margin-top: var(--s-5); }
+  .legal__notice { padding: var(--s-3) var(--s-4); border-left: 3px solid var(--c-accent); background: var(--c-stone); font-size: 1rem; }
+  .legal dl { border-top: 1px solid var(--c-rule); }
+  .legal dt { margin-top: 0.8em; }
+  .legal dd { padding-bottom: 0.8em; border-bottom: 1px solid var(--c-rule); }
+</style>

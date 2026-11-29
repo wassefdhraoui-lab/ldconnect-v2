@@ -1,0 +1,50 @@
+---
+import Service from '../layouts/Service.astro';
+import { site } from '../config/site';
+---
+<Service
+  slug="fibre-optique"
+  metaTitle="Fibre optique à Nice : installation, raccordement et dépannage — LDCONNECT"
+  metaDescription="Pose de fibre optique en intérieur et extérieur, raccordement d’abonné, prise terminale optique (PTO), soudure, mesures et recherche de défauts. LDCONNECT à Nice."
+  h1="Installation et dépannage de fibre optique."
+  intro={[
+    'LDCONNECT pose, raccorde et répare les liaisons en fibre optique : tirage de câble en intérieur comme en extérieur, raccordement d’abonné, installation de la prise terminale optique, soudure des fibres et mesures de contrôle.',
+    'Les travaux de cheminement qui accompagnent la pose (gaines, goulottes, percements, fixations) font partie de l’intervention.',
+  ]}
+  situations={[
+    'Un logement ou un local n’a pas encore de prise terminale optique, ou la prise existante est mal placée.',
+    'Le câble de fibre a été coupé, écrasé ou arraché lors de travaux ou d’un déménagement.',
+    'Une liaison fibre doit être créée entre deux bâtiments, deux étages ou deux locaux techniques.',
+    'Un point de branchement ou une boîte d’épissure doit être ouvert, réorganisé ou réparé.',
+    'La connexion présente des coupures et une mesure de la liaison est nécessaire pour localiser le défaut.',
+  ]}
+  included={[
+    { title: 'Tirage et pose du câble', text: 'Passage du câble optique en intérieur ou en extérieur, en apparent, sous gaine ou en fourreau existant, avec les fixations et protections nécessaires.' },
+    { title: 'Raccordement d’abonné et PTO', text: 'Installation de la prise terminale optique (PTO), c’est-à-dire la prise murale sur laquelle se branche la box, et raccordement jusqu’au point de branchement.' },
+    { title: 'Soudure par fusion', text: 'Assemblage des fibres par fusion, protection des épissures et rangement dans les cassettes prévues à cet effet.' },
+    { title: 'Boîtiers et gestion des fibres', text: 'Pose ou reprise de boîtes d’épissure, tiroirs optiques et boîtiers de raccordement, avec repérage des fibres.' },
+    { title: 'Mesures et recherche de défauts', text: 'Contrôle de la liaison à la fin des travaux, localisation d’un défaut sur une liaison existante et réparation de la section concernée.' },
+    { title: 'Cheminements associés', text: 'Gaines, goulottes, chemins de câbles, percements, supports, petites tranchées et remise en état de la zone de travail.' },
+  ]}
+  prepare={[
+    'Le type de lieu : appartement, maison, immeuble, local professionnel, bâtiment technique.',
+    'Ce qui existe déjà : point de branchement, prise terminale optique, gaine disponible ou non.',
+    'La distance approximative entre le point d’arrivée et l’endroit souhaité pour la prise.',
+    'Pour un dépannage : les symptômes constatés et le moment où ils ont commencé.',
+  ]}
+  faq={[
+    { q: 'Installez-vous la prise terminale optique (PTO) ?', a: 'Oui. La prise terminale optique est la prise murale sur laquelle se branche la box. LDCONNECT la pose, la raccorde et la déplace si besoin, y compris le cheminement du câble jusqu’à l’emplacement choisi.' },
+    { q: 'Mon abonnement internet sera-t-il actif après votre passage ?', a: 'LDCONNECT réalise les travaux d’installation et de raccordement. L’abonnement internet et l’activation de la ligne dépendent de votre fournisseur d’accès et de la situation du réseau dans votre immeuble ou votre rue. Ces points sont à vérifier avec lui.' },
+    { q: 'Pouvez-vous réparer une fibre coupée ?', a: 'Oui, dans la plupart des cas. La section endommagée est localisée par mesure, puis réparée par soudure ou remplacement du tronçon selon l’état du câble. Le diagnostic précise l’intervention nécessaire.' },
+  ]}
+  ctaLabel="Décrire mon besoin en fibre optique"
+  photo={site.photos.fibre}
+>
+  <p slot="after-intro" class="note">
+    LDCONNECT réalise les travaux d’installation. L’abonnement internet et l’activation du service dépendent du fournisseur d’accès concerné et de la situation du réseau.
+  </p>
+</Service>
+
+<style>
+  .note { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--c-accent); background: var(--c-stone); max-width: 36em; font-size: 1rem; }
+</style>

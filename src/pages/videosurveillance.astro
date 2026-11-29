@@ -1,0 +1,42 @@
+---
+import Service from '../layouts/Service.astro';
+import { site } from '../config/site';
+---
+<Service
+  slug="videosurveillance"
+  metaTitle="Vidéosurveillance à Nice : caméras, enregistrement, accès à distance — LDCONNECT"
+  metaDescription="Installation et remise en état de caméras intérieures et extérieures, caméras IP, enregistreurs, écrans de contrôle et accès à distance. LDCONNECT à Nice."
+  h1="Installer ou remettre en état vos caméras."
+  intro={[
+    'LDCONNECT installe les caméras, tire les câbles, raccorde l’enregistreur et configure le réseau pour que les images soient enregistrées et consultables, sur place ou à distance.',
+    'L’intervention couvre aussi la reprise d’une installation existante : caméra hors ligne, enregistreur plein, accès à distance perdu.',
+  ]}
+  situations={[
+    'Vous souhaitez surveiller une entrée, un parking, un entrepôt, un commerce ou une copropriété.',
+    'Une ou plusieurs caméras n’apparaissent plus sur l’écran ou dans l’application.',
+    'L’enregistreur ne conserve plus les images, ou plus assez longtemps.',
+    'Après un changement de box ou d’abonnement, l’accès à distance ne fonctionne plus.',
+    'Des caméras anciennes doivent être remplacées par des modèles IP plus récents.',
+  ]}
+  included={[
+    { title: 'Caméras intérieures et extérieures', text: 'Choix des emplacements avec vous, fixation, protection contre les intempéries pour l’extérieur et orientation des caméras.' },
+    { title: 'Caméras IP et câblage', text: 'Tirage des câbles réseau ou coaxiaux, alimentation des caméras (y compris par le câble réseau lorsque l’équipement le permet) et raccordement.' },
+    { title: 'Enregistrement', text: 'Installation et paramétrage de l’enregistreur : durée de conservation, résolution, détection de mouvement, plages horaires.' },
+    { title: 'Réseau et accès à distance', text: 'Configuration du réseau et de l’application de consultation, lorsque les équipements et la connexion internet le permettent.' },
+    { title: 'Écrans de contrôle', text: 'Pose d’un ou plusieurs écrans pour la visualisation sur place, avec les liaisons nécessaires.' },
+    { title: 'Maintenance et évolution', text: 'Nettoyage et réorientation des caméras, remplacement d’un équipement défaillant, ajout de caméras sur une installation existante.' },
+  ]}
+  prepare={[
+    'Les zones à couvrir et le nombre approximatif de caméras.',
+    'La présence d’un enregistreur, d’une box internet et de câbles déjà en place.',
+    'Le mode de consultation souhaité : sur place, à distance, les deux.',
+    'Pour une panne : quelle caméra ou quelle fonction est concernée et depuis quand.',
+  ]}
+  faq={[
+    { q: 'Pourrai-je voir mes caméras depuis mon téléphone ?', a: 'Dans la plupart des cas, oui : l’accès à distance dépend d’un enregistreur ou de caméras compatibles et d’une connexion internet en état de marche sur le site. LDCONNECT vérifie ces conditions et configure l’accès lorsque c’est possible.' },
+    { q: 'Est-ce un service de télésurveillance ?', a: 'Non. LDCONNECT installe et configure les équipements pour que vous puissiez consulter vos images. La télésurveillance, c’est-à-dire la surveillance des images par un centre avec intervention en cas d’alerte, est un service distinct, avec abonnement, que LDCONNECT ne propose pas.' },
+    { q: 'Puis-je filmer la rue ou les parties communes ?', a: 'La vidéosurveillance est encadrée par la loi : les lieux filmés, l’information des personnes et la durée de conservation obéissent à des règles précises, différentes pour un particulier, un commerce ou une copropriété. Ces points sont à vérifier avant l’installation ; LDCONNECT adapte les emplacements en conséquence.' },
+  ]}
+  ctaLabel="Décrire mon projet de vidéosurveillance"
+  photo={site.photos.video}
+/>

@@ -1,0 +1,222 @@
+/* ==========================================================================
+   LDCONNECT — global styles. Concept interne : « Le tracé juste ».
+   ========================================================================== */
+
+/* ---- Fonts (self-hosted, SIL OFL) ---------------------------------------- */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/public-sans-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('/fonts/public-sans-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('/fonts/public-sans-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('/fonts/public-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('/fonts/public-sans-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 600; font-display: swap;
+  src: url('/fonts/public-sans-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ---- Tokens --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --c-bg: #F4F6F8;        /* blanc froid */
+  --c-white: #FFFFFF;
+  --c-ink: #0F1419;        /* noir du logo */
+  --c-accent: #1E78C8;     /* bleu du logo */
+  --c-accent-dark: #16609F;
+  --c-stone: #E4E8ED;      /* gris acier clair */
+  --c-muted: #56606B;      /* gris-bleu */
+  --c-rule: #CDD3DA;
+  --c-error: #B3261E;
+
+  --f-head: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --f-body: 'Public Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --max: 1240px;
+  --gutter: 20px;
+  --radius: 3px;
+  --t: 160ms ease;
+
+  --s-1: 0.5rem; --s-2: 0.75rem; --s-3: 1rem; --s-4: 1.5rem; --s-5: 2rem;
+  --s-6: 3rem; --s-7: 4rem; --s-8: 6rem;
+}
+@media (min-width: 768px) { :root { --gutter: 40px; } }
+@media (min-width: 1024px) { :root { --gutter: 56px; } }
+
+/* ---- Reset ---------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--f-body);
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.6;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 768px) { body { font-size: 1.125rem; } }
+img, svg { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4, p, ul, ol, dl, figure { margin: 0; }
+ul, ol { padding: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 3px; }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--c-bg); }
+::selection { background: var(--c-stone); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---- Typography ----------------------------------------------------------- */
+.h1, .h2, .h3, .h-service {
+  font-family: var(--f-head);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.h1 { font-size: clamp(2.75rem, 2rem + 3.6vw, 4.75rem); }   /* 44 → 76 px */
+.h2 { font-size: clamp(2rem, 1.5rem + 2vw, 2.875rem); line-height: 1.05; } /* 32 → 46 px */
+.h3 { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); line-height: 1.1; }
+.h-service { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); }
+
+.lead { font-size: 1.125rem; line-height: 1.55; max-width: 34em; }
+@media (min-width: 768px) { .lead { font-size: 1.25rem; } }
+.measure { max-width: 36em; }
+.muted { color: var(--c-muted); }
+.small { font-size: 0.9375rem; line-height: 1.5; } /* 15px */
+.eyebrow {
+  font-family: var(--f-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.prose > * + * { margin-top: 1em; }
+.prose h2 { margin-top: 2.2em; }
+.prose h3 { margin-top: 1.8em; }
+.prose h2 + *, .prose h3 + * { margin-top: 0.6em; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose li + li { margin-top: 0.35em; }
+.prose a { text-decoration-thickness: 1.5px; text-underline-offset: 0.14em; }
+.prose dt { font-weight: 600; margin-top: 1em; }
+.prose dd { margin: 0.2em 0 0; }
+
+/* ---- Layout --------------------------------------------------------------- */
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--s-7); }
+@media (min-width: 768px) { .section { padding-block: var(--s-8); } }
+.section--tight { padding-block: var(--s-6); }
+
+/* ---- Inner-page hero (expertises + entreprise) ----------------------------
+   Shared so every inner page opens at the same height and with the same
+   visual, whatever the length of its title and intro. */
+.page-hero { padding-block: var(--s-4) var(--s-7); }
+.page-hero__grid { display: grid; gap: var(--s-6); margin-top: var(--s-5); }
+.page-hero__text { max-width: 36em; }
+.page-hero__visual { width: 100%; max-width: 420px; aspect-ratio: 600 / 520; }
+.page-hero__visual img,
+.page-hero__visual svg { display: block; width: 100%; height: 100%; max-width: none; }
+.page-hero__visual img { object-fit: cover; border-radius: var(--radius); }
+@media (min-width: 1024px) {
+  .page-hero__grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    gap: var(--s-8);
+    /* Sized to the longest hero (fibre optique) so every inner page opens at
+       the same height. Raise if a hero ever outgrows it. */
+    min-height: 780px;
+  }
+  .page-hero__visual { justify-self: end; }
+}
+@media (min-width: 1200px) { .page-hero__grid { min-height: 720px; } }
+.rule { border: 0; border-top: 1px solid var(--c-rule); margin: 0; }
+.bg-stone { background: var(--c-stone); }
+.bg-white { background: var(--c-white); }
+.on-dark { background: var(--c-ink); color: var(--c-bg); }
+.on-dark .muted { color: #C3C9D1; }
+
+.grid-2 { display: grid; gap: var(--s-5); }
+@media (min-width: 768px) { .grid-2 { grid-template-columns: 5fr 7fr; gap: var(--s-7); align-items: start; } }
+
+/* ---- Buttons & links ------------------------------------------------------ */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  min-height: 48px; padding: 0.7em 1.3em;
+  border-radius: var(--radius); border: 2px solid transparent;
+  font-weight: 600; font-size: 1.0625rem; line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+  transition: background-color var(--t), color var(--t), border-color var(--t);
+}
+.btn--primary { background: var(--c-accent); color: var(--c-white); border-color: var(--c-accent); }
+.btn--primary:hover { background: var(--c-accent-dark); border-color: var(--c-accent-dark); }
+.btn--secondary { background: transparent; color: var(--c-ink); border-color: var(--c-ink); }
+.btn--secondary:hover { background: var(--c-ink); color: var(--c-bg); }
+.on-dark .btn--secondary { color: var(--c-bg); border-color: var(--c-bg); }
+.on-dark .btn--secondary:hover { background: var(--c-bg); color: var(--c-ink); }
+.btn[aria-disabled="true"], .btn:disabled { opacity: 0.7; cursor: progress; }
+.btn .arrow { font-weight: 400; }
+
+.link {
+  display: inline-block; font-weight: 600; color: var(--c-ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em;
+  padding-block: 0.4em; /* larger touch target */
+}
+.link:hover { text-decoration-color: var(--c-accent); }
+.link .arrow { font-weight: 400; margin-left: 0.25em; }
+.on-dark .link { color: var(--c-bg); }
+
+/* ---- Lists ---------------------------------------------------------------- */
+.list-plain { list-style: none; }
+.list-check { list-style: none; }
+.list-check li { position: relative; padding-left: 1.5em; }
+.list-check li + li { margin-top: 0.5em; }
+.list-check li::before {
+  content: ''; position: absolute; left: 0; top: 0.72em;
+  width: 0.9em; height: 2px; background: var(--c-accent);
+}
+
+/* ---- Utilities ------------------------------------------------------------ */
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; top: -100px; left: var(--gutter); z-index: 100;
+  background: var(--c-ink); color: var(--c-bg); padding: 0.75em 1em;
+  font-weight: 600; text-decoration: none; border-radius: 0 0 var(--radius) var(--radius);
+}
+.skip-link:focus { top: 0; }
+.stack > * + * { margin-top: var(--s-4); }
+.mt-6 { margin-top: var(--s-6); }
+.mt-5 { margin-top: var(--s-5); }
+.mt-4 { margin-top: var(--s-4); }
+.mt-3 { margin-top: var(--s-3); }
+.mt-2 { margin-top: var(--s-2); }

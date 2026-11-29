@@ -1,0 +1,24 @@
+---
+interface Props { items: { label: string; href?: string }[]; }
+const { items } = Astro.props;
+---
+<nav class="crumbs" aria-label="Fil d’Ariane">
+  <ol class="list-plain crumbs__list">
+    {items.map((it, i) => (
+      <li class="crumbs__item">
+        {it.href ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+        {i < items.length - 1 && <span class="crumbs__sep" aria-hidden="true">/</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs { font-size: 0.9375rem; color: var(--c-muted); }
+  .crumbs__list { display: flex; flex-wrap: wrap; gap: 0.5em; }
+  .crumbs__item { display: inline-flex; gap: 0.5em; }
+  .crumbs a { color: var(--c-muted); text-decoration: underline; text-underline-offset: 0.18em; padding-block: 0.35em; display: inline-block; }
+  .crumbs a:hover { color: var(--c-ink); }
+  .crumbs [aria-current] { color: var(--c-ink); font-weight: 500; padding-block: 0.35em; display: inline-block; }
+  .crumbs__sep { align-self: center; }
+</style>

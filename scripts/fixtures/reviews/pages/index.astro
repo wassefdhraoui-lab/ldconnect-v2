@@ -1,0 +1,17 @@
+---
+import Reviews from '../../../../src/components/Reviews.astro';
+import type { Review } from '../../../../src/config/reviews';
+import '../../../../src/styles/global.css';
+
+const items: Review[] = Array.from({ length: 6 }, (_, index) => ({
+  name: `Fixture ${index + 1}`,
+  rating: 4,
+  text: 'Donnée fictive pour vérifier le carrousel en local.',
+  source: 'Google Maps',
+  reviewUrl: 'https://example.test/local-fixture',
+}));
+---
+<html lang="fr">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Carrousel de test</title></head>
+  <body><main><Reviews items={items} reviewUrl={null} /></main></body>
+</html>

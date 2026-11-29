@@ -1,0 +1,523 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { site } from '../config/site';
+import {
+  besoinOptions, typeOptions, profilOptions, contactModeOptions,
+  readEnquiry, validateEnquiry, issueToken, verifyToken, throttled, readAttachments, clientIp,
+  FILE_ACCEPT, FILE_MAX_COUNT, FILE_MAX_BYTES, FILE_MAX_TOTAL, FILE_ERROR, mo,
+  type Enquiry, type Errors,
+} from '../lib/contact';
+import { isConfigured } from '../lib/mail';
+import { deliverEnquiry } from '../lib/enquiry-delivery';
+import PhoneLinks from '../components/PhoneLinks.astro';
+import Reviews from '../components/Reviews.astro';
+
+export const prerender = false;
+
+const empty: Enquiry = { besoin: '', type: '', profil: '', commune: '', message: '', nom: '', contactMode: '', email: '', telephone: '', entreprise: '' };
+let values: Enquiry = { ...empty };
+let errors: Errors = {};
+let needsAttachments = false;
+let state: 'idle' | 'sent' | 'failed' = 'idle';
+
+// Preselection from service pages (?besoin=fibre-optique&type=depannage).
+const q = Astro.url.searchParams;
+if (besoinOptions.some((o) => o.value === q.get('besoin'))) values.besoin = q.get('besoin')!;
+if (typeOptions.some((o) => o.value === q.get('type'))) values.type = q.get('type')!;
+
+// No-JavaScript fallback: the form posts to this page.
+if (Astro.request.method === 'POST') {
+  const submitted = new Date();
+  const data = await Astro.request.formData();
+  values = readEnquiry(data);
+  needsAttachments = data.getAll('fichiers').some((file) => typeof file !== 'string' && file.size > 0);
+  const honeypot = String(data.get('site_web') ?? '');
+  const ip = clientIp(Astro.request.headers, Astro.clientAddress);
+  errors = validateEnquiry(values);
+  const { files, error: fileError } = await readAttachments(data);
+  if (fileError) errors.fichiers = fileError;
+  if (!Object.keys(errors).length) {
+    if (honeypot || !verifyToken(String(data.get('_t') ?? ''), ip) || throttled(ip) || !isConfigured()) {
+      state = 'failed';
+    } else {
+      try {
+        await deliverEnquiry(values, { ip, userAgent: Astro.request.headers.get('user-agent') ?? '' }, files, submitted);
+        state = 'sent';
+      } catch {
+        console.error('[contact] delivery failed');
+        state = 'failed';
+      }
+    }
+  }
+}
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const token = issueToken(clientIp(Astro.request.headers, Astro.clientAddress)) ?? '';
+const errorList = Object.entries(errors);
+const hasPhone = site.contact.phones.length > 0;
+const alt = hasPhone || Boolean(site.contact.email);
+const fileRules = JSON.stringify({ count: FILE_MAX_COUNT, bytes: FILE_MAX_BYTES, total: FILE_MAX_TOTAL, errors: FILE_ERROR });
+---
+<Base title="Contact et demande de devis — LDCONNECT à Nice" description="Décrivez votre projet d’installation ou votre équipement en panne : fibre optique, réseau, vidéosurveillance, alarme. LDCONNECT vous recontacte pour préciser votre besoin." path="/contact">
+  <div class="wrap contact">
+    <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'Contact' }]} />
+    <div class="contact__grid">
+      <div class="contact__intro">
+        <h1 class="h1">Décrivez votre besoin.</h1>
+        <p class="lead mt-4">Un projet d’installation ou un équipement en panne ? Précisez votre demande et la commune concernée.</p>
+
+        <div class="contact__aside">
+          <p class="eyebrow">Ce qui aide</p>
+          <ul class="list-check mt-3 small-list">
+            <li>Le type de lieu et l’installation concernée.</li>
+            <li>Ce que vous souhaitez réaliser ou faire vérifier.</li>
+            <li>Pour une panne : les symptômes et depuis quand.</li>
+          </ul>
+          {alt && (
+            <div class="contact__alt">
+              <p class="eyebrow">Autre moyen de contact</p>
+              <ul class="list-plain mt-2">
+                <PhoneLinks variant="list" linkClass="link" />
+                {site.contact.email && <li><a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div class="contact__form-col">
+        {state === 'sent' ? (
+          <div class="form-success" role="status" tabindex="-1" id="form-success">
+            <h2 class="h2">Votre demande a bien été envoyée.</h2>
+            <p class="mt-4">LDCONNECT vous recontactera à l’aide des coordonnées indiquées pour préciser votre besoin.</p>
+            <a class="link mt-4" href="/">Retour à l’accueil<span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        ) : (
+          <form class="form" id="contact-form" method="post" action="/contact" enctype="multipart/form-data" novalidate data-api="/api/contact">
+            <input type="hidden" name="_t" value={token} />
+            <div class="hp" aria-hidden="true">
+              <label for="site_web">Site web (laisser vide)</label>
+              <input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div id="form-status" class="form-status" role="alert" aria-live="assertive" tabindex="-1">
+              {state === 'failed' && (
+                <div class="form-status__box form-status__box--error">
+                  <p><strong>Votre demande n’a pas pu être envoyée.</strong> Vos informations ont été conservées dans le formulaire. Réessayez dans quelques instants.</p>
+                  {alt && <p class="mt-2">Vous pouvez aussi nous joindre {hasPhone ? <>par téléphone, <PhoneLinks variant="inline" /></> : null}{hasPhone && site.contact.email ? ', ou ' : ''}{site.contact.email ? <>par e-mail à <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></> : null}.</p>}
+                </div>
+              )}
+              {errorList.length > 0 && (
+                <div class="form-status__box form-status__box--error">
+                  <p><strong>Le formulaire contient {errorList.length === 1 ? 'une erreur' : `${errorList.length} erreurs`}.</strong></p>
+                  <ul class="mt-2">
+                    {errorList.map(([k, msg]) => <li><a href={`#f-${k}`}>{msg}</a></li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            <p class="form__req small muted">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
+
+            <!-- Besoin -->
+            <fieldset class="field" id="f-besoin" aria-describedby={errors.besoin ? 'e-besoin' : undefined} aria-invalid={errors.besoin ? 'true' : undefined}>
+              <legend class="field__label">Votre besoin <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></legend>
+              <div class="choices">
+                {besoinOptions.map((o) => (
+                  <label class="choice">
+                    <input type="radio" name="besoin" value={o.value} checked={values.besoin === o.value} required />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="field__error" id="e-besoin" data-error-for="besoin">{errors.besoin}</p>
+            </fieldset>
+
+            <!-- Type -->
+            <fieldset class="field" id="f-type" aria-describedby={errors.type ? 'e-type' : undefined} aria-invalid={errors.type ? 'true' : undefined}>
+              <legend class="field__label">Type de demande <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></legend>
+              <div class="choices choices--row">
+                {typeOptions.map((o) => (
+                  <label class="choice">
+                    <input type="radio" name="type" value={o.value} checked={values.type === o.value} required />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="field__error" id="e-type" data-error-for="type">{errors.type}</p>
+            </fieldset>
+
+            <!-- Profil -->
+            <div class="field">
+              <label class="field__label" for="f-profil">Vous êtes <span class="muted small">(facultatif)</span></label>
+              <select id="f-profil" name="profil" class="input" aria-describedby={errors.profil ? 'e-profil' : undefined}>
+                {profilOptions.map((o) => <option value={o.value} selected={values.profil === o.value}>{o.label}</option>)}
+              </select>
+              <p class="field__error" id="e-profil" data-error-for="profil">{errors.profil}</p>
+            </div>
+
+            <!-- Entreprise (shown when relevant) -->
+            <div class="field" id="w-entreprise" data-show-for="entreprise,syndic,telecom,autre">
+              <label class="field__label" for="f-entreprise">Entreprise ou organisme <span class="muted small">(facultatif)</span></label>
+              <input class="input" type="text" id="f-entreprise" name="entreprise" value={values.entreprise} autocomplete="organization" maxlength="160" />
+            </div>
+
+            <!-- Commune -->
+            <div class="field">
+              <label class="field__label" for="f-commune">Commune ou code postal <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+              <input class="input input--short" type="text" id="f-commune" name="commune" value={values.commune} autocomplete="address-level2" required maxlength="120" aria-describedby={errors.commune ? 'e-commune' : undefined} aria-invalid={errors.commune ? 'true' : undefined} />
+              <p class="field__error" id="e-commune" data-error-for="commune">{errors.commune}</p>
+            </div>
+
+            <!-- Message -->
+            <div class="field">
+              <label class="field__label" for="f-message">Votre demande <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+              <p class="field__help" id="h-message">Précisez l’installation concernée et ce que vous souhaitez réaliser ou faire vérifier. Ne transmettez pas de mot de passe ni de code d’accès.</p>
+              <textarea class="input" id="f-message" name="message" rows="6" required maxlength="4000" aria-describedby={errors.message ? 'h-message e-message' : 'h-message'} aria-invalid={errors.message ? 'true' : undefined}>{values.message}</textarea>
+              <p class="field__error" id="e-message" data-error-for="message">{errors.message}</p>
+            </div>
+
+            <!-- Pièces jointes -->
+            <div class="field" id="f-fichiers" aria-describedby={errors.fichiers ? 'h-fichiers e-fichiers' : 'h-fichiers'} aria-invalid={errors.fichiers ? 'true' : undefined}>
+              <label class="field__label" for="f-fichiers-input">Photos ou documents <span class="muted small">(facultatif)</span></label>
+              <p class="field__help" id="h-fichiers">Une photo du boîtier, de la prise, de l’emplacement ou un plan aide à préparer l’intervention. Jusqu’à {FILE_MAX_COUNT} fichiers JPG, PNG, WebP, HEIC ou PDF, {mo(FILE_MAX_TOTAL)} au total.</p>
+              <input class="input input--file" type="file" id="f-fichiers-input" name="fichiers" multiple accept={FILE_ACCEPT} data-rules={fileRules} />
+              <ul class="file-list list-plain" id="file-list" aria-live="polite"></ul>
+              {needsAttachments && <p class="field__help mt-2">Sélectionnez à nouveau vos pièces jointes avant de réessayer.</p>}
+              <p class="field__error" id="e-fichiers" data-error-for="fichiers">{errors.fichiers}</p>
+            </div>
+
+            <!-- Nom -->
+            <div class="field">
+              <label class="field__label" for="f-nom">Nom <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></label>
+              <input class="input" type="text" id="f-nom" name="nom" value={values.nom} autocomplete="name" required maxlength="120" aria-describedby={errors.nom ? 'e-nom' : undefined} aria-invalid={errors.nom ? 'true' : undefined} />
+              <p class="field__error" id="e-nom" data-error-for="nom">{errors.nom}</p>
+            </div>
+
+            <!-- Contact mode -->
+            <fieldset class="field" id="f-contactMode" aria-describedby={errors.contactMode ? 'e-contactMode' : undefined} aria-invalid={errors.contactMode ? 'true' : undefined}>
+              <legend class="field__label">Comment vous contacter ? <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire)</span></legend>
+              <div class="choices choices--row">
+                {contactModeOptions.map((o) => (
+                  <label class="choice">
+                    <input type="radio" name="contactMode" value={o.value} checked={values.contactMode === o.value} required />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+              <p class="field__error" id="e-contactMode" data-error-for="contactMode">{errors.contactMode}</p>
+            </fieldset>
+
+            <div class="field" id="w-email">
+              <label class="field__label" for="f-email">Adresse e-mail <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire si vous choisissez l’e-mail)</span></label>
+              <input class="input" type="email" id="f-email" name="email" value={values.email} autocomplete="email" inputmode="email" maxlength="200" aria-describedby={errors.email ? 'e-email' : undefined} aria-invalid={errors.email ? 'true' : undefined} />
+              <p class="field__error" id="e-email" data-error-for="email">{errors.email}</p>
+            </div>
+
+            <div class="field" id="w-telephone">
+              <label class="field__label" for="f-telephone">Numéro de téléphone <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (obligatoire si vous choisissez le téléphone)</span></label>
+              <input class="input input--short" type="tel" id="f-telephone" name="telephone" value={values.telephone} autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby={errors.telephone ? 'e-telephone' : undefined} aria-invalid={errors.telephone ? 'true' : undefined} />
+              <p class="field__error" id="e-telephone" data-error-for="telephone">{errors.telephone}</p>
+            </div>
+
+            <div class="form__submit">
+              <button type="submit" class="btn btn--primary" id="submit-btn"><span data-label>Envoyer ma demande</span></button>
+              <p class="small muted mt-3">L’envoi de ce formulaire ne réserve pas une intervention.</p>
+              <div class="small muted mt-2 form__privacy">
+                <p>Les informations recueillies sont traitées par LD CONNECT afin de répondre à votre demande, préparer un devis et assurer le suivi de votre dossier. Les champs obligatoires sont signalés dans le formulaire.</p>
+                <p>Vous disposez de droits sur vos données personnelles, que vous pouvez exercer à l’adresse <a href="mailto:contactldconnect06@gmail.com">contactldconnect06@gmail.com</a>.</p>
+                <p>Pour en savoir plus sur le traitement de vos données et vos droits, consultez notre <a href="/confidentialite">politique de confidentialité</a>.</p>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <Reviews class="bg-stone" />
+
+  <template id="tpl-success">
+    <div class="form-success" role="status" tabindex="-1" id="form-success">
+      <h2 class="h2">Votre demande a bien été envoyée.</h2>
+      <p class="mt-4">LDCONNECT vous recontactera à l’aide des coordonnées indiquées pour préciser votre besoin.</p>
+      <a class="link mt-4" href="/">Retour à l’accueil<span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </template>
+  <template id="tpl-failure">
+    <div class="form-status__box form-status__box--error">
+      <p><strong>Votre demande n’a pas pu être envoyée.</strong> Vos informations ont été conservées dans le formulaire. Réessayez dans quelques instants.</p>
+      {alt && <p class="mt-2">Vous pouvez aussi nous joindre {hasPhone ? <>par téléphone, <PhoneLinks variant="inline" /></> : null}{hasPhone && site.contact.email ? ', ou ' : ''}{site.contact.email ? <>par e-mail à <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></> : null}.</p>}
+    </div>
+  </template>
+</Base>
+
+<style>
+  .contact { padding-block: var(--s-4) var(--s-8); }
+  .contact__grid { display: grid; gap: var(--s-6); margin-top: var(--s-5); }
+  @media (min-width: 1024px) { .contact__grid { grid-template-columns: 5fr 7fr; gap: var(--s-8); align-items: start; } }
+  .contact__aside { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--c-rule); max-width: 28em; }
+  .small-list { font-size: 1rem; }
+  .contact__alt { margin-top: var(--s-5); }
+
+  .form { background: var(--c-white); border: 1px solid var(--c-rule); border-radius: var(--radius); padding: var(--s-4); }
+  @media (min-width: 768px) { .form { padding: var(--s-6); } }
+  .form-success { background: var(--c-white); border: 1px solid var(--c-rule); border-left: 4px solid var(--c-accent); border-radius: var(--radius); padding: var(--s-5); }
+  .form-success:focus { outline: none; }
+  .form__req { margin-bottom: var(--s-4); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .form-status:focus { outline: none; }
+  .form-status__box { padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); border-radius: var(--radius); border: 1px solid var(--c-error); border-left-width: 4px; background: #FBECEB; color: var(--c-ink); }
+  .form-status__box ul { padding-left: 1.2em; }
+  .form-status__box a { color: var(--c-ink); }
+
+  .field { border: 0; padding: 0; margin: 0 0 var(--s-4); min-width: 0; }
+  .field__label { display: block; font-weight: 600; margin-bottom: 0.4em; }
+  legend.field__label { padding: 0; }
+  .field__help { color: var(--c-muted); font-size: 0.9375rem; margin-bottom: 0.5em; max-width: 36em; }
+  .req { color: var(--c-accent); }
+  .field__error { display: none; color: var(--c-error); font-weight: 500; font-size: 0.9375rem; margin-top: 0.4em; }
+  .field__error:not(:empty) { display: block; }
+  .field__error:not(:empty)::before { content: '↑ '; }
+
+  .input {
+    display: block; width: 100%; min-height: 48px;
+    padding: 0.6em 0.8em; border: 1.5px solid var(--c-muted); border-radius: var(--radius);
+    background: var(--c-white); color: var(--c-ink);
+    transition: border-color var(--t);
+  }
+  .input:focus { border-color: var(--c-ink); outline: 3px solid var(--c-ink); outline-offset: 2px; }
+  .input--short { max-width: 20rem; }
+  [aria-invalid="true"] .input, .input[aria-invalid="true"] { border-color: var(--c-error); border-width: 2px; }
+  textarea.input { resize: vertical; min-height: 9rem; line-height: 1.5; }
+  select.input { appearance: none; -webkit-appearance: none; padding-right: 2.6em; max-width: 24rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%230F1419' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.9em center; }
+
+  .choices { display: grid; gap: 0.25rem; }
+  .choices--row { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+  .choice { display: flex; align-items: center; gap: 0.7em; min-height: 44px; padding: 0.35em 0.5em; border-radius: var(--radius); cursor: pointer; }
+  .choice:hover { background: var(--c-bg); }
+  .choice input { width: 22px; height: 22px; margin: 0; accent-color: var(--c-accent); flex: none; }
+  .choice:has(input:checked) { background: var(--c-stone); font-weight: 500; }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--c-ink); outline-offset: 1px; }
+  .choice input:focus-visible { outline: none; }
+  [aria-invalid="true"] .choices { box-shadow: inset 3px 0 0 var(--c-error); padding-left: 0.5rem; }
+
+  .input--file { padding: 0.55em 0.8em; cursor: pointer; }
+  .input--file::file-selector-button {
+    font: inherit; font-weight: 600; color: var(--c-ink); background: var(--c-stone);
+    border: 1.5px solid var(--c-muted); border-radius: var(--radius); padding: 0.35em 0.9em; margin-right: 0.9em; cursor: pointer;
+  }
+  .file-list { margin-top: 0.5em; font-size: 0.9375rem; }
+  .file-list li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 0.4em 0; border-top: 1px solid var(--c-rule); }
+  .file-list li span:last-child { color: var(--c-muted); white-space: nowrap; }
+  .form__submit { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--c-rule); }
+  .form__privacy { max-width: 36em; }
+  .form__privacy p + p { margin-top: var(--s-1); }
+  .form__privacy a { color: var(--c-ink); }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('#form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('#submit-btn')!;
+    const label = button.querySelector<HTMLElement>('[data-label]')!;
+    const emailField = form.querySelector<HTMLElement>('#w-email')!;
+    const phoneField = form.querySelector<HTMLElement>('#w-telephone')!;
+    const email = form.querySelector<HTMLInputElement>('#f-email')!;
+    const phone = form.querySelector<HTMLInputElement>('#f-telephone')!;
+    const profile = form.querySelector<HTMLSelectElement>('#f-profil')!;
+    const companyField = form.querySelector<HTMLElement>('#w-entreprise')!;
+    const company = form.querySelector<HTMLInputElement>('#f-entreprise')!;
+    const fileInput = form.querySelector<HTMLInputElement>('#f-fichiers-input')!;
+    const fileList = form.querySelector<HTMLUListElement>('#file-list')!;
+    const fileError = form.querySelector<HTMLElement>('#e-fichiers')!;
+    const failure = document.querySelector<HTMLTemplateElement>('#tpl-failure')!;
+    let submitting = false;
+
+    function syncContact() {
+      const mode = form!.querySelector<HTMLInputElement>('input[name="contactMode"]:checked')?.value;
+      emailField.hidden = mode !== 'email';
+      phoneField.hidden = mode !== 'telephone';
+      email.required = mode === 'email';
+      phone.required = mode === 'telephone';
+    }
+    form.querySelectorAll('input[name="contactMode"]').forEach((radio) => radio.addEventListener('change', syncContact));
+    syncContact();
+
+    function syncCompany() {
+      const show = (companyField.dataset.showFor ?? '').split(',').includes(profile.value);
+      companyField.hidden = !show;
+      company.disabled = !show;
+    }
+    profile.addEventListener('change', syncCompany);
+    syncCompany();
+
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    form.addEventListener('input', () => window.addEventListener('beforeunload', warnBeforeLeaving), { once: true });
+
+    const messages: Record<string, string> = {
+      besoin: 'Choisissez le besoin qui correspond à votre demande.',
+      type: 'Indiquez le type de demande.',
+      commune: 'Indiquez la commune ou le code postal du lieu concerné.',
+      message: 'Décrivez votre demande en quelques phrases (10 caractères au minimum).',
+      nom: 'Indiquez votre nom.',
+      contactMode: 'Choisissez comment vous souhaitez être recontacté.',
+      email: 'Indiquez l’adresse e-mail à laquelle vous recontacter.',
+      telephone: 'Indiquez le numéro de téléphone auquel vous recontacter.',
+    };
+
+    function clearErrors() {
+      form!.querySelectorAll<HTMLElement>('[data-error-for]').forEach((error) => (error.textContent = ''));
+      form!.querySelectorAll('[aria-invalid]').forEach((element) => element.removeAttribute('aria-invalid'));
+      status.replaceChildren();
+    }
+
+    function controlFor(key: string) {
+      return document.getElementById(key === 'fichiers' ? 'f-fichiers-input' : 'f-' + key);
+    }
+
+    function showErrors(errors: Record<string, string>) {
+      const list = document.createElement('ul');
+      list.className = 'mt-2';
+      for (const [key, message] of Object.entries(errors)) {
+        const inline = document.getElementById('e-' + key);
+        const target = controlFor(key);
+        if (!inline || !target) continue;
+        inline.textContent = message;
+        target.setAttribute('aria-invalid', 'true');
+        const describedBy = new Set((target.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean));
+        describedBy.add(inline.id);
+        target.setAttribute('aria-describedby', [...describedBy].join(' '));
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#f-' + key;
+        link.textContent = message;
+        item.append(link);
+        list.append(item);
+      }
+
+      if (!list.children.length) {
+        showFailure();
+        return;
+      }
+      const box = document.createElement('div');
+      const intro = document.createElement('p');
+      const title = document.createElement('strong');
+      box.className = 'form-status__box form-status__box--error';
+      const count = list.children.length;
+      title.textContent = 'Le formulaire contient ' + (count === 1 ? 'une erreur' : count + ' erreurs') + '.';
+      intro.append(title);
+      box.append(intro, list);
+      status.replaceChildren(box);
+      status.focus();
+    }
+
+    function showFailure() {
+      status.replaceChildren(failure.content.cloneNode(true));
+      status.focus();
+    }
+
+    status.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#f-"]');
+      if (!link) return;
+      const control = controlFor(link.hash.slice(3));
+      if (!control) return;
+      event.preventDefault();
+      const focus = control instanceof HTMLFieldSetElement ? control.querySelector('input:checked') ?? control.querySelector('input') : control;
+      if (focus instanceof HTMLElement) focus.focus();
+    });
+
+    type FileRules = { count: number; bytes: number; total: number; errors: { count: string; size: string; total: string } };
+    const rules: FileRules = JSON.parse(fileInput.dataset.rules!);
+    const formatSize = (size: number) => size < 1024 * 1024
+      ? Math.max(1, Math.round(size / 1024)) + ' Ko'
+      : (size / 1024 / 1024).toFixed(1).replace('.', ',') + ' Mo';
+
+    function updateFiles() {
+      const files = Array.from(fileInput.files ?? []);
+      fileList.replaceChildren(...files.map((file) => {
+        const item = document.createElement('li');
+        const filename = document.createElement('span');
+        const size = document.createElement('span');
+        filename.textContent = file.name;
+        size.textContent = formatSize(file.size);
+        item.append(filename, size);
+        return item;
+      }));
+      if (files.length > rules.count) return rules.errors.count;
+      if (files.some((file) => file.size > rules.bytes)) return rules.errors.size;
+      if (files.reduce((total, file) => total + file.size, 0) > rules.total) return rules.errors.total;
+      return '';
+    }
+
+    function announceFiles() {
+      const error = updateFiles();
+      fileError.textContent = error;
+      if (error) fileInput.setAttribute('aria-invalid', 'true');
+      else fileInput.removeAttribute('aria-invalid');
+    }
+    fileInput.addEventListener('change', announceFiles);
+
+    function localCheck(data: FormData): Record<string, string> {
+      const errors: Record<string, string> = {};
+      if (!data.get('besoin')) errors.besoin = messages.besoin;
+      if (!data.get('type')) errors.type = messages.type;
+      if (String(data.get('commune') ?? '').trim().length < 2) errors.commune = messages.commune;
+      if (String(data.get('message') ?? '').trim().length < 10) errors.message = messages.message;
+      const attachmentError = updateFiles();
+      if (attachmentError) errors.fichiers = attachmentError;
+      if (String(data.get('nom') ?? '').trim().length < 2) errors.nom = messages.nom;
+      const mode = data.get('contactMode');
+      if (!mode) errors.contactMode = messages.contactMode;
+      else if (mode === 'email' && !email.value.trim()) errors.email = messages.email;
+      else if (mode === 'telephone' && !phone.value.trim()) errors.telephone = messages.telephone;
+      return errors;
+    }
+
+    function setLoading(on: boolean) {
+      submitting = on;
+      button.disabled = on;
+      label.textContent = on ? 'Envoi en cours…' : 'Envoyer ma demande';
+      form!.setAttribute('aria-busy', String(on));
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitting) return;
+      clearErrors();
+      const data = new FormData(form);
+      const errors = localCheck(data);
+      if (Object.keys(errors).length) { showErrors(errors); return; }
+
+      setLoading(true);
+      if (data.get('contactMode') === 'email') data.set('telephone', ''); else data.set('email', '');
+      try {
+        const response = await fetch(form.dataset.api!, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        const result = await response.json().catch(() => ({ ok: false }));
+        if (response.ok && result.ok === true) {
+          window.removeEventListener('beforeunload', warnBeforeLeaving);
+          const template = document.querySelector<HTMLTemplateElement>('#tpl-success')!;
+          form.replaceWith(template.content.cloneNode(true));
+          document.getElementById('form-success')?.focus();
+        } else if (response.status === 422 && result.errors) {
+          showErrors(result.errors);
+        } else {
+          showFailure();
+        }
+      } catch {
+        showFailure();
+      } finally {
+        setLoading(false);
+      }
+    });
+  }
+</script>

@@ -1,0 +1,41 @@
+---
+import Service from '../layouts/Service.astro';
+import { site } from '../config/site';
+---
+<Service
+  slug="maintenance-depannage"
+  metaTitle="Maintenance et dépannage fibre, réseau, caméras et alarmes à Nice — LDCONNECT"
+  metaDescription="Diagnostic de panne, remplacement de câbles et d’équipements, vérifications et remise en service sur fibre optique, réseaux, vidéosurveillance et alarmes. LDCONNECT à Nice."
+  h1="Identifier la panne. Remettre l’installation en service."
+  intro={[
+    'LDCONNECT assure l’entretien et le dépannage des installations de fibre optique, de réseau, de vidéosurveillance et d’alarme, qu’elles aient été posées par LDCONNECT ou non.',
+    'Le dépannage commence par un diagnostic : localiser l’origine du défaut avant de remplacer quoi que ce soit.',
+  ]}
+  situations={[
+    'La connexion fibre coupe, ralentit ou ne fonctionne plus du tout.',
+    'Une prise réseau ou un équipement ne communique plus avec le reste de l’installation.',
+    'Une caméra est hors ligne, l’enregistreur n’enregistre plus ou l’accès à distance a disparu.',
+    'L’alarme signale un défaut, se déclenche sans raison ou refuse de s’armer.',
+    'Vous souhaitez faire vérifier une installation avant qu’un problème n’apparaisse.',
+  ]}
+  included={[
+    { title: 'Maintenance préventive', text: 'Vérification périodique des liaisons, des alimentations, des fixations et des réglages ; nettoyage des caméras ; contrôle des piles et des sauvegardes ; mise à jour du repérage.' },
+    { title: 'Maintenance corrective', text: 'Recherche de panne, réparation ou remplacement de l’élément défaillant, puis essais de fonctionnement.' },
+    { title: 'Recherche de défaut', text: 'Mesures sur les liaisons fibre et cuivre, tests des équipements, lecture des journaux de la centrale ou de l’enregistreur pour localiser l’origine du problème.' },
+    { title: 'Remplacement de câbles et d’équipements', text: 'Remplacement d’un tronçon de câble, d’une prise, d’un connecteur, d’une caméra, d’un détecteur ou d’un module hors service.' },
+    { title: 'Contrôles et remise en service', text: 'Vérification du fonctionnement complet après réparation, réglages et remise en service avec vous.' },
+  ]}
+  prepare={[
+    'L’équipement concerné : fibre, prise réseau, caméra, enregistreur, alarme, judas.',
+    'Les symptômes observés : voyant, message d’erreur, coupure, absence d’image ou de signal.',
+    'La date approximative à laquelle le problème a commencé, et ce qui a changé à ce moment-là.',
+    'Si le défaut est permanent ou intermittent, et à quels moments il se produit.',
+  ]}
+  faq={[
+    { q: 'Dois-je démonter ou tester quelque chose avant votre venue ?', a: 'Non. Ne démontez pas les équipements et ne modifiez pas les branchements : cela peut aggraver le défaut ou compliquer le diagnostic. Notez simplement les symptômes et le moment où ils apparaissent.' },
+    { q: 'Faut-il transmettre mes mots de passe ou codes d’accès ?', a: 'Non. N’indiquez jamais de mot de passe ni de code d’alarme dans le formulaire ou par message. Si un accès est nécessaire pendant l’intervention, il est saisi sur place, avec vous.' },
+    { q: 'Intervenez-vous sur une installation posée par une autre entreprise ?', a: 'Oui, dans la majorité des cas. Certains équipements verrouillés par leur fabricant ou trop anciens peuvent limiter les possibilités de réparation ; le diagnostic le précise avant toute intervention.' },
+  ]}
+  ctaLabel="Signaler un dysfonctionnement"
+  photo={site.photos.maintenance}
+/>

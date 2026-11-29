@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.clasp.json
+.clasprc.json
+.test-output/
+.vercel/

@@ -1,0 +1,209 @@
+---
+import Base from '../layouts/Base.astro';
+import RoutingMotif from '../components/RoutingMotif.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import PhoneLinks from '../components/PhoneLinks.astro';
+import Reviews from '../components/Reviews.astro';
+import { services } from '../config/services';
+import { site } from '../config/site';
+
+const title = 'LDCONNECT — Fibre optique, réseaux et sécurité à Nice';
+const description = 'LDCONNECT, à Nice : installation, raccordement et dépannage de fibre optique, réseaux et câblage courant faible, vidéosurveillance et alarmes. Décrivez votre projet pour préparer l’intervention.';
+
+// LocalBusiness structured data — verified information only.
+const schema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.brand,
+  description: 'Installation, raccordement et dépannage de fibre optique, réseaux de communication, câblage courant faible, vidéosurveillance et sécurité électronique.',
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'FR' },
+  ...(site.url ? { url: site.url } : {}),
+  ...(site.contact.phone ? { telephone: site.contact.phone } : {}),
+  ...(site.contact.email ? { email: site.contact.email } : {}),
+  ...(site.socials.length ? { sameAs: site.socials.map((s) => s.url) } : {}),
+};
+
+const hero = site.photos.hero;
+---
+<Base title={title} description={description} path="/" schema={schema}>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="eyebrow hero__loc">{site.brand} · {site.city}</p>
+        <h1 class="h1" id="hero-h">Fibre optique, réseaux<br />et sécurité électronique.</h1>
+        <p class="lead hero__lead">Installation, raccordement et dépannage : LDCONNECT intervient sur vos réseaux de communication, vos caméras et vos systèmes d’alarme.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="/contact">Décrire mon projet<span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link" href="#besoin">Voir les prestations<span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="hero__visual">
+        {hero
+          ? <img src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="eager" decoding="async" fetchpriority="high" />
+          : <RoutingMotif variant="hero" />}
+      </div>
+    </div>
+  </section>
+
+  <!-- Service selector -->
+  <section class="section bg-white" id="besoin" aria-labelledby="besoin-h">
+    <div class="wrap">
+      <h2 class="h2" id="besoin-h">Quel est votre besoin ?</h2>
+      <ol class="list-plain svc-rows">
+        {services.map((s) => (
+          <li class="svc-row" data-reveal>
+            <a class="svc-row__link" href={`/${s.slug}`}>
+              <span class="svc-row__num" aria-hidden="true">{s.number}</span>
+              <span class="svc-row__body">
+                <span class="svc-row__name h-service">{s.name}</span>
+                <span class="svc-row__desc">{s.short}</span>
+              </span>
+              <span class="svc-row__go" aria-hidden="true">→</span>
+              <span class="visually-hidden">, voir la page</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Reviews class="bg-stone" />
+
+  <!-- Scope of work -->
+  <section class="section" aria-labelledby="scope-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="scope-h">Du passage des câbles aux essais de fonctionnement.</h2>
+      </div>
+      <div>
+        <p class="measure">Le travail comprend aussi les cheminements, les fixations et l’organisation des équipements. Selon l’installation, l’intervention peut associer pose de gaines, raccordements, repérage des réseaux et vérifications après travaux.</p>
+        <ul class="scope-points list-plain">
+          <li>Préparation des cheminements.</li>
+          <li>Pose et raccordement.</li>
+          <li>Repérage et organisation.</li>
+          <li>Contrôles après intervention.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><hr class="rule" /></div>
+
+  <!-- Process -->
+  <section class="section" aria-labelledby="process-h">
+    <div class="wrap">
+      <h2 class="h2" id="process-h">Comment préparer votre intervention</h2>
+      <ol class="steps list-plain">
+        <li class="step" data-reveal>
+          <span class="step__num" aria-hidden="true">1</span>
+          <h3 class="h3">Décrivez votre besoin.</h3>
+          <p>Indiquez le type d’installation, la commune et les travaux ou difficultés rencontrés.</p>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step__num" aria-hidden="true">2</span>
+          <h3 class="h3">Précisons les travaux.</h3>
+          <p>Les informations nécessaires sont réunies pour définir l’intervention et établir le devis.</p>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step__num" aria-hidden="true">3</span>
+          <h3 class="h3">Convenons de l’intervention.</h3>
+          <p>Le périmètre et la date sont convenus avant les travaux.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Existing installation -->
+  <section class="section bg-stone" aria-labelledby="repair-h">
+    <div class="wrap repair">
+      <div class="repair__text" data-reveal>
+        <h2 class="h2" id="repair-h">Une installation à remettre en état ?</h2>
+        <p class="measure mt-4">Fibre endommagée, prise réseau défectueuse, caméra hors ligne ou alarme en défaut : décrivez les symptômes pour préparer le diagnostic.</p>
+        <a class="btn btn--secondary mt-5" href="/contact?besoin=maintenance-depannage">Demander un dépannage<span class="arrow" aria-hidden="true">→</span></a>
+
+        {site.contact.phones.length > 0 && (
+          <div class="repair__call">
+            <p class="eyebrow">Ou appelez directement</p>
+            <ul class="list-plain repair__call-list">
+              <PhoneLinks variant="list" />
+            </ul>
+          </div>
+        )}
+      </div>
+      <div class="repair__motif"><RoutingMotif variant="wide" /></div>
+    </div>
+  </section>
+
+  <ClosingCta />
+</Base>
+
+<style>
+  /* Hero: asymmetric, text ≈ 60 % */
+  .hero { padding-block: var(--s-6) var(--s-7); display: flex; align-items: center; }
+  @media (min-width: 768px) { .hero { padding-block: var(--s-7); min-height: calc(100svh - 84px); } }
+  @media (min-width: 1024px) { .hero { padding-block: var(--s-7); min-height: min(960px, calc(100svh - 112px)); } }
+  .hero__grid { display: grid; gap: var(--s-6); align-items: center; width: 100%; }
+  @media (min-width: 768px) { .hero__grid { grid-template-columns: 3fr 2fr; gap: var(--s-7); } }
+  @media (min-width: 1200px) { .hero__grid { grid-template-columns: 8fr 4fr; } }
+  @media (min-width: 1024px) { .hero__grid { gap: var(--s-8); } }
+  .hero .h1 { font-size: clamp(2.75rem, 1.4rem + 3.8vw, 4.75rem); text-wrap: initial; }
+  @media (min-width: 1024px) { .hero__lead { font-size: 1.375rem; max-width: 30em; } }
+  .hero__loc { margin-bottom: var(--s-4); }
+  .hero__lead { margin-top: var(--s-4); }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); margin-top: var(--s-5); }
+  .hero__visual { max-width: 600px; }
+  .hero__visual img { border-radius: var(--radius); width: 100%; }
+  @media (max-width: 767.98px) { .hero__visual { max-width: 320px; } }
+  @media (min-width: 768px) { .hero__visual { justify-self: end; width: 100%; } }
+  @media (min-width: 1200px) { .hero__visual { width: 135%; max-width: 580px; } }
+
+  /* Service rows */
+  .svc-rows { margin-top: var(--s-5); border-top: 1px solid var(--c-rule); }
+  .svc-row { border-bottom: 1px solid var(--c-rule); }
+  .svc-row__link {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s-3) var(--s-4);
+    padding: var(--s-4) 0.25rem; text-decoration: none; color: var(--c-ink);
+    transition: background-color var(--t);
+  }
+  @media (min-width: 768px) { .svc-row__link { padding: var(--s-5) var(--s-3); gap: var(--s-6); grid-template-columns: 3.5rem 1fr auto; } }
+  .svc-row__link:hover { background: var(--c-bg); }
+  .svc-row__num { font-family: var(--f-head); font-weight: 600; font-size: 1.5rem; color: var(--c-accent); line-height: 1; align-self: start; padding-top: 0.2em; }
+  @media (min-width: 768px) { .svc-row__num { font-size: 1.75rem; } }
+  .svc-row__body { display: grid; gap: 0.35em; }
+  @media (min-width: 768px) { .svc-row__body { grid-template-columns: minmax(0, 22rem) 1fr; align-items: baseline; gap: var(--s-4); } }
+  .svc-row__name { display: block; }
+  .svc-row__desc { color: var(--c-muted); }
+  .svc-row__go { font-size: 1.5rem; color: var(--c-ink); transition: transform var(--t); }
+  .svc-row__link:hover .svc-row__go { transform: translateX(4px); color: var(--c-accent); }
+
+  /* Scope */
+  .scope-points { margin-top: var(--s-5); border-top: 1px solid var(--c-rule); }
+  .scope-points li { padding: 0.7em 0; border-bottom: 1px solid var(--c-rule); font-weight: 500; }
+  .scope-points li::before { content: '—'; color: var(--c-accent); margin-right: 0.75em; }
+
+  /* Steps */
+  .steps { display: grid; gap: var(--s-5); margin-top: var(--s-5); }
+  @media (min-width: 768px) { .steps { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
+  .step { position: relative; padding-top: var(--s-4); border-top: 2px solid var(--c-ink); }
+  .step__num { font-family: var(--f-head); font-weight: 600; font-size: 1.5rem; color: var(--c-accent); display: block; margin-bottom: var(--s-2); line-height: 1; }
+  .step p { margin-top: var(--s-2); max-width: 30em; }
+
+  /* Repair prompt */
+  .repair { display: grid; gap: var(--s-6); align-items: center; }
+  @media (min-width: 1024px) { .repair { grid-template-columns: 6fr 6fr; } }
+  .repair__motif { display: none; }
+  @media (min-width: 1024px) { .repair__motif { display: block; --c-bg: var(--c-stone); } }
+
+  /* Calling is the alternative to the form above, so it is separated by a rule
+     rather than dressed as a third button competing with it.
+     :global reaches the markup rendered by <PhoneLinks />. */
+  .repair__call { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--c-rule); }
+  .repair__call-list { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin-top: var(--s-2); }
+  .repair__call-list :global(li) { display: flex; align-items: baseline; gap: 0.35em; }
+  .repair__call-list :global(a) {
+    font-family: var(--f-head); font-weight: 600; font-size: 1.375rem;
+    color: var(--c-ink); text-decoration: none;
+  }
+  .repair__call-list :global(a:hover) { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.18em; }
+</style>

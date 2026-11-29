@@ -1,0 +1,62 @@
+---
+import Service from '../layouts/Service.astro';
+import { site } from '../config/site';
+---
+<Service
+  slug="alarme-securite"
+  metaTitle="Alarme et sécurité électronique à Nice : détection, centrales, judas connectés — LDCONNECT"
+  metaDescription="Installation, configuration et réparation d’alarmes anti-intrusion : centrales, détecteurs, sirènes, judas connectés. Mise en service et dépannage. LDCONNECT à Nice."
+  h1="Alarmes, détection et judas connectés."
+  intro={[
+    'LDCONNECT installe et met en service les systèmes d’alarme anti-intrusion : centrale, détecteurs, sirènes, claviers et judas connectés. L’intervention comprend le câblage, la configuration et les essais.',
+    'Sur une installation existante, LDCONNECT recherche l’origine d’un défaut et remplace les éléments concernés.',
+  ]}
+  situations={[
+    'Un logement, un commerce ou un local doit être équipé d’une alarme anti-intrusion.',
+    'L’alarme existante se déclenche sans raison, signale un défaut ou ne s’arme plus.',
+    'Un détecteur, une sirène ou le clavier ne répond plus.',
+    'Vous souhaitez voir qui sonne à la porte sans l’ouvrir, y compris en votre absence.',
+    'L’installation doit être étendue à une nouvelle pièce, un garage ou une dépendance.',
+  ]}
+  included={[
+    { title: 'Centrale et claviers', text: 'Pose de la centrale d’alarme et des claviers ou badges de commande, filaires ou radio selon les lieux.' },
+    { title: 'Détecteurs', text: 'Détecteurs de mouvement, d’ouverture de porte ou de fenêtre, de bris de vitre : choix des emplacements et fixation.' },
+    { title: 'Sirènes', text: 'Sirènes intérieures et extérieures, avec leur alimentation et leur raccordement.' },
+    { title: 'Configuration et mise en service', text: 'Paramétrage des zones, des codes utilisateurs et des notifications, puis essais complets avec vous avant la mise en service.' },
+    { title: 'Diagnostic et remplacement', text: 'Recherche de l’origine d’un défaut (alimentation, piles, liaison, détecteur) et remplacement de l’élément concerné.' },
+  ]}
+  prepare={[
+    'Le type de lieu et les accès à protéger : portes, fenêtres, garage, dépendances.',
+    'La présence d’une alarme existante, sa marque si vous la connaissez, et son état.',
+    'Le mode de commande souhaité : clavier, badge, application.',
+    'Pour un défaut : le message affiché ou le comportement observé, et depuis quand.',
+  ]}
+  faq={[
+    { q: 'Une alarme empêche-t-elle les cambriolages ?', a: 'Une alarme détecte une intrusion et la signale par la sirène et, selon l’équipement, par une notification. Elle réduit le risque et limite le temps de présence d’un intrus, sans le supprimer. Aucune installation ne garantit l’absence de cambriolage.' },
+    { q: 'Pouvez-vous réparer mon alarme actuelle ?', a: 'Dans de nombreux cas, oui. Certaines marques ou certains équipements anciens ne sont toutefois plus fournis ou ne sont pas compatibles entre eux. Le diagnostic indique si la réparation est possible ou si un remplacement partiel ou complet est préférable.' },
+    { q: 'L’alarme prévient-elle la police ou un centre de surveillance ?', a: 'Non, pas par défaut. Les alarmes installées par LDCONNECT vous alertent vous-même, par la sirène et par une notification selon l’équipement. Le raccordement à un centre de télésurveillance est un service distinct, avec abonnement, que LDCONNECT ne propose pas.' },
+  ]}
+  ctaLabel="Décrire mon besoin en sécurité"
+  photo={site.photos.alarme}
+>
+  <section slot="after-included" class="peep" aria-labelledby="peep-h">
+    <div class="peep__grid">
+      <div>
+        <p class="eyebrow">Judas connectés</p>
+        <h3 class="h3 mt-2" id="peep-h">Voir qui sonne, sans ouvrir.</h3>
+      </div>
+      <div class="peep__text">
+        <p>Le judas connecté remplace le judas optique de la porte d’entrée par une petite caméra et un écran intérieur. Selon le modèle, l’image peut aussi être consultée sur un téléphone, avec un enregistrement lors d’une sonnerie ou d’un mouvement.</p>
+        <p>LDCONNECT vérifie la compatibilité avec votre porte (épaisseur, diamètre du perçage existant), pose l’appareil, le configure et vous montre son fonctionnement. En copropriété, la pose sur une porte palière peut nécessiter l’accord du syndic.</p>
+      </div>
+    </div>
+  </section>
+</Service>
+
+<style>
+  .peep { margin-top: var(--s-6); padding: var(--s-5); background: var(--c-white); border: 1px solid var(--c-rule); border-radius: var(--radius); }
+  .peep__grid { display: grid; gap: var(--s-4); }
+  @media (min-width: 768px) { .peep__grid { grid-template-columns: 5fr 7fr; gap: var(--s-6); } }
+  .peep__text { max-width: 36em; }
+  .peep__text p + p { margin-top: 0.8em; }
+</style>

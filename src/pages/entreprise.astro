@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import RoutingMotif from '../components/RoutingMotif.astro';
+import { services } from '../config/services';
+import { site } from '../config/site';
+
+const photo = site.photos.entreprise;
+const audiences = site.audiences;
+const audienceText = audiences.length
+  ? audiences.slice(0, -1).join(', ') + (audiences.length > 1 ? ' et ' : '') + audiences[audiences.length - 1]
+  : null;
+---
+<Base
+  title="L’entreprise — LDCONNECT, fibre optique, réseaux et sécurité à Nice"
+  description="LDCONNECT est une entreprise de Nice spécialisée dans la fibre optique, les réseaux de communication, le câblage courant faible, la vidéosurveillance et la sécurité électronique."
+  path="/entreprise"
+>
+  <header class="page-hero">
+    <div class="wrap">
+      <Breadcrumb items={[{ label: 'Accueil', href: '/' }, { label: 'L’entreprise' }]} />
+      <div class="page-hero__grid">
+        <div class="page-hero__text">
+          <h1 class="h1">LDCONNECT, à Nice.</h1>
+          <div class="ent-hero__text">
+            <p class="lead">LDCONNECT installe, raccorde et dépanne les réseaux de communication et les équipements de sécurité électronique : fibre optique, câblage courant faible, vidéosurveillance et alarmes.</p>
+            <p>Les interventions vont du passage des câbles à la mise en service des équipements : cheminements, tirage, raccordement, soudure de fibre, brassage, pose de caméras et de détecteurs, configuration, essais et repérage.</p>
+            <p>Une installation posée proprement se maintient plus facilement. C’est pourquoi le câblage, les équipements raccordés et leur entretien sont traités ensemble : les liaisons sont repérées, les boîtiers organisés, et les vérifications ou réparations ultérieures s’appuient sur ce travail initial.</p>
+          </div>
+        </div>
+        <div class="page-hero__visual">
+          {photo
+            ? <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading="eager" decoding="async" />
+            : <RoutingMotif variant="panel" />}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section bg-white" aria-labelledby="act-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="act-h">Domaines d’intervention</h2>
+      </div>
+      <ul class="list-plain ent-services">
+        {services.map((s) => (
+          <li>
+            <a href={`/${s.slug}`} class="ent-services__link">
+              <span class="ent-services__num" aria-hidden="true">{s.number}</span>
+              <span><span class="ent-services__name">{s.name}</span><span class="ent-services__desc">{s.short}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="who-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="who-h">Pour qui ?</h2>
+      </div>
+      <div class="measure">
+        {audienceText && <p>LDCONNECT intervient pour les {audienceText}.</p>}
+        <p class="mt-3">Le périmètre reste le même quel que soit l’interlocuteur : LDCONNECT n’est ni fournisseur d’accès internet, ni fournisseur d’électricité, ni entreprise d’électricité générale, et ne propose pas de service de télésurveillance.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><hr class="rule" /></div>
+
+  <section class="section" aria-labelledby="area-h">
+    <div class="wrap grid-2">
+      <div>
+        <h2 class="h2" id="area-h">Zone d’intervention</h2>
+      </div>
+      <div class="measure">
+        {site.interventionArea
+          ? <p>{site.interventionArea}</p>
+          : <p>LDCONNECT est établie à {site.city}. Indiquez votre commune dans votre demande pour vérifier les possibilités d’intervention.</p>}
+        <a class="link mt-3" href="/contact">Décrire mon projet<span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <ClosingCta />
+</Base>
+
+<style>
+  .ent-hero__text { margin-top: var(--s-4); }
+  .ent-hero__text > p + p { margin-top: 1em; }
+
+  .ent-services { border-top: 1px solid var(--c-rule); }
+  .ent-services__link { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-3); padding: var(--s-3) 0.25rem; border-bottom: 1px solid var(--c-rule); text-decoration: none; }
+  .ent-services__link:hover .ent-services__name { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 0.2em; }
+  .ent-services__num { font-family: var(--f-head); font-weight: 600; font-size: 1.25rem; color: var(--c-accent); padding-top: 0.15em; }
+  .ent-services__name { display: block; font-weight: 600; }
+  .ent-services__desc { display: block; color: var(--c-muted); font-size: 1rem; }
+</style>

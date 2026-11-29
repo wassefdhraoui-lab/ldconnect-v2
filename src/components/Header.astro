@@ -1,0 +1,253 @@
+---
+import Logo from './Logo.astro';
+import { services } from '../config/services';
+import { site } from '../config/site';
+
+interface Props { currentPath: string; }
+const { currentPath } = Astro.props;
+
+const isCurrent = (href: string) => currentPath === href;
+const inExpertises = services.some((s) => isCurrent(`/${s.slug}`));
+const onContact = isCurrent('/contact');
+---
+<header class="site-header" id="site-header">
+  <div class="wrap site-header__inner">
+    <a href="/" class="site-header__brand" aria-label="LDCONNECT, retour à l’accueil">{site.logo.light ? <img class="site-header__logo" src={site.logo.light.src} alt="" width={site.logo.light.width} height={site.logo.light.height} /> : <Logo variant="header" tone="dark" />}</a>
+
+    <nav class="site-nav" aria-label="Navigation principale">
+      <ul class="site-nav__list list-plain">
+        <li class:list={['site-nav__item', 'site-nav__item--dropdown', { 'is-current': inExpertises }]}>
+          <button type="button" class="site-nav__link site-nav__toggle" aria-expanded="false" aria-controls="menu-expertises" id="toggle-expertises">
+            Expertises{inExpertises && <span class="visually-hidden"> (section actuelle)</span>}
+            <svg class="chev" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <ul id="menu-expertises" class="dropdown list-plain" hidden aria-labelledby="toggle-expertises">
+            {services.map((s) => (
+              <li>
+                <a href={`/${s.slug}`} class="dropdown__link" aria-current={isCurrent(`/${s.slug}`) ? 'page' : undefined}>
+                  <span class="dropdown__num" aria-hidden="true">{s.number}</span>{s.nav}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li class="site-nav__item"><a href="/entreprise" class="site-nav__link" aria-current={isCurrent('/entreprise') ? 'page' : undefined}>L’entreprise</a></li>
+        <li class="site-nav__item"><a href="/contact" class="site-nav__link" aria-current={onContact ? 'page' : undefined}>Contact</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary site-header__cta" href="/contact">Demander un devis</a>
+
+    <button type="button" class="menu-btn" id="menu-open" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden role="dialog" aria-modal="true" aria-label="Menu du site">
+    <div class="wrap mobile-menu__top">
+      <span class="mobile-menu__title" aria-hidden="true">Menu</span>
+      <button type="button" class="menu-btn menu-btn--close" id="menu-close">Fermer</button>
+    </div>
+    <nav class="wrap mobile-menu__nav" aria-label="Navigation mobile">
+      <p class="eyebrow mobile-menu__label" id="mm-expertises">Expertises</p>
+      <ul class="list-plain mobile-menu__services" aria-labelledby="mm-expertises">
+        {services.map((s) => (
+          <li>
+            <a href={`/${s.slug}`} class="mobile-menu__link" aria-current={isCurrent(`/${s.slug}`) ? 'page' : undefined}>
+              <span class="dropdown__num" aria-hidden="true">{s.number}</span>{s.nav}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="list-plain mobile-menu__pages">
+        <li><a href="/" class="mobile-menu__link" aria-current={isCurrent('/') ? 'page' : undefined}>Accueil</a></li>
+        <li><a href="/entreprise" class="mobile-menu__link" aria-current={isCurrent('/entreprise') ? 'page' : undefined}>L’entreprise</a></li>
+        <li><a href="/contact" class="mobile-menu__link" aria-current={onContact ? 'page' : undefined}>Contact</a></li>
+      </ul>
+      <div class="mobile-menu__actions">
+        <a class="btn btn--primary" href="/contact">Demander un devis</a>
+        {site.contact.phone && <a class="btn btn--secondary" href={`tel:${site.contact.phone}`}>Appeler</a>}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Black band, as on the logo artwork, so the white lettering of the logo file stays visible. */
+  .site-header {
+    position: relative;
+    background: var(--c-ink);
+    color: var(--c-bg);
+    border-bottom: 1px solid #2A323B;
+    z-index: 50;
+  }
+  .site-header :focus-visible { outline-color: var(--c-bg); }
+  .site-header__inner {
+    display: flex; align-items: center; gap: var(--s-4);
+    min-height: 84px;
+  }
+  @media (min-width: 1024px) { .site-header__inner { min-height: 112px; } }
+  .site-header__logo { height: 64px; width: auto; display: block; }
+  @media (min-width: 1024px) { .site-header__logo { height: 96px; } }
+  .site-header__brand { text-decoration: none; color: var(--c-bg); margin-right: auto; display: inline-flex; align-items: center; padding-block: 6px; }
+
+  /* Desktop nav */
+  .site-nav { display: none; }
+  .site-header__cta { display: none; }
+  @media (min-width: 1024px) {
+    .site-nav { display: block; }
+    .site-header__cta { display: inline-flex; }
+    .menu-btn { display: none; }
+  }
+  .site-nav__list { display: flex; gap: var(--s-1); }
+  .site-nav__item { position: relative; }
+  .site-nav__link {
+    display: inline-flex; align-items: center; gap: 0.45em;
+    min-height: 44px; padding: 0.4em 0.8em;
+    background: none; border: 0; border-radius: var(--radius);
+    font-weight: 500; font-size: 1rem; text-decoration: none; color: var(--c-bg);
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 transparent;
+    transition: box-shadow var(--t), background-color var(--t);
+  }
+  .site-nav__link:hover { background: #1C232B; }
+  .site-nav__link[aria-current="page"], .is-current > .site-nav__toggle {
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--c-accent);
+  }
+  .chev { transition: transform var(--t); }
+  .site-nav__toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  .dropdown {
+    color: var(--c-ink);
+    position: absolute; top: calc(100% + 6px); left: 0;
+    min-width: 280px; padding: 6px;
+    background: var(--c-white); border: 1px solid var(--c-rule); border-radius: var(--radius);
+  }
+  .dropdown__link {
+    display: flex; align-items: baseline; gap: 0.75em;
+    padding: 0.6em 0.9em; min-height: 44px;
+    text-decoration: none; font-weight: 500; font-size: 1rem; border-radius: var(--radius);
+  }
+  .dropdown__link:hover { background: var(--c-stone); }
+  .dropdown__link[aria-current="page"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--c-accent); }
+  .dropdown__num { font-family: var(--f-head); font-size: 0.9em; color: var(--c-muted); min-width: 1.6em; }
+
+  /* Mobile control */
+  .menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; min-width: 44px; padding: 0.4em 0.9em;
+    background: transparent; border: 2px solid var(--c-bg); border-radius: var(--radius);
+    font-weight: 600; font-size: 1rem; cursor: pointer; color: var(--c-bg);
+  }
+  .menu-btn[aria-expanded="true"] { background: var(--c-bg); color: var(--c-ink); }
+
+  /* Mobile panel */
+  .mobile-menu {
+    position: fixed; inset: 0; z-index: 60;
+    background: var(--c-ink); color: var(--c-bg);
+    overflow-y: auto;
+    padding-bottom: var(--s-6);
+  }
+  .mobile-menu__top {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 64px; border-bottom: 1px solid #2A323B;
+  }
+  .mobile-menu__title { font-family: var(--f-head); font-weight: 600; font-size: 1.5rem; }
+  .mobile-menu__nav { padding-top: var(--s-4); }
+  .mobile-menu__label { margin-bottom: var(--s-2); }
+  .mobile-menu__services { border-top: 1px solid #2A323B; }
+  .mobile-menu__pages { margin-top: var(--s-5); border-top: 1px solid #2A323B; }
+  .mobile-menu .eyebrow, .mobile-menu .dropdown__num { color: #C3C9D1; }
+  .mobile-menu__link {
+    display: flex; align-items: baseline; gap: 0.75em;
+    padding: 0.85em 0.25em; min-height: 52px;
+    border-bottom: 1px solid #2A323B;
+    text-decoration: none; font-weight: 500; font-size: 1.125rem;
+  }
+  .mobile-menu__pages .mobile-menu__link { font-family: var(--f-head); font-weight: 600; font-size: 1.5rem; }
+  .mobile-menu__link[aria-current="page"] { font-weight: 600; box-shadow: inset 4px 0 0 var(--c-accent); padding-left: 0.75em; }
+  .mobile-menu__actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-5); }
+  .mobile-menu__actions .btn { flex: 1 1 auto; justify-content: center; }
+  .mobile-menu .btn--secondary { color: var(--c-bg); border-color: var(--c-bg); }
+  @media (min-width: 1024px) { .mobile-menu { display: none !important; } #menu-open { display: none; } }
+</style>
+
+<script>
+  // ---- Expertises dropdown (click / touch / keyboard) --------------------
+  const toggle = document.getElementById('toggle-expertises') as HTMLButtonElement | null;
+  const menu = document.getElementById('menu-expertises') as HTMLUListElement | null;
+  const item = toggle?.parentElement;
+
+  function setOpen(open: boolean) {
+    if (!toggle || !menu) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  }
+  function isOpen() { return toggle?.getAttribute('aria-expanded') === 'true'; }
+
+  if (toggle && menu && item) {
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    toggle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); menu.querySelector('a')?.focus(); }
+    });
+    menu.addEventListener('keydown', (e) => {
+      const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('a'));
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); links[(i + 1) % links.length]?.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); links[(i - 1 + links.length) % links.length]?.focus(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) { setOpen(false); toggle.focus(); }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !item.contains(e.target as Node)) setOpen(false);
+    });
+    item.addEventListener('focusout', (e) => {
+      if (isOpen() && !item.contains(e.relatedTarget as Node)) setOpen(false);
+    });
+  }
+
+  // ---- Mobile menu --------------------------------------------------------
+  const openBtn = document.getElementById('menu-open') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('menu-close') as HTMLButtonElement | null;
+  const panel = document.getElementById('mobile-menu') as HTMLDivElement | null;
+  const main = document.getElementById('contenu');
+  const footer = document.querySelector('footer');
+
+  function focusables() {
+    return Array.from(panel!.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+  }
+  function openMenu() {
+    if (!panel || !openBtn) return;
+    panel.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    main?.setAttribute('inert', '');
+    footer?.setAttribute('inert', '');
+    closeBtn?.focus();
+  }
+  function closeMenu(returnFocus = true) {
+    if (!panel || !openBtn) return;
+    panel.hidden = true;
+    openBtn.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    main?.removeAttribute('inert');
+    footer?.removeAttribute('inert');
+    if (returnFocus) openBtn.focus();
+  }
+  if (openBtn && closeBtn && panel) {
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', () => closeMenu());
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+      if (e.key === 'Tab') {
+        const els = focusables();
+        const first = els[0], last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    // Close automatically if the viewport grows to desktop size.
+    const mq = window.matchMedia('(min-width: 1024px)');
+    mq.addEventListener('change', (e) => { if (e.matches && !panel.hidden) closeMenu(false); });
+  }
+</script>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import RoutingMotif from '../components/RoutingMotif.astro';
+---
+<Base title="Page introuvable — LDCONNECT" description="La page demandée n’existe pas ou a été déplacée." path="/404" noindex={true}>
+  <section class="nf">
+    <div class="wrap nf__grid">
+      <div>
+        <p class="eyebrow">Erreur 404</p>
+        <h1 class="h1 mt-3">Cette page est introuvable.</h1>
+        <p class="lead mt-4">Vous pouvez revenir à l’accueil ou nous décrire votre besoin.</p>
+        <div class="nf__actions">
+          <a class="btn btn--primary" href="/">Retour à l’accueil</a>
+          <a class="btn btn--secondary" href="/contact">Nous contacter</a>
+        </div>
+      </div>
+      <div class="nf__motif"><RoutingMotif variant="panel" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: var(--s-7) var(--s-8); }
+  .nf__grid { display: grid; gap: var(--s-6); align-items: center; }
+  @media (min-width: 768px) { .nf__grid { grid-template-columns: 7fr 5fr; } }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
+  .nf__motif { display: none; }
+  @media (min-width: 768px) { .nf__motif { display: block; justify-self: end; width: 100%; max-width: 380px; } }
+</style>

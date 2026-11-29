@@ -1,0 +1,35 @@
+---
+import RoutingMotif from './RoutingMotif.astro';
+interface Props {
+  heading?: string;
+  text?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+const {
+  heading = 'Parlons de votre installation.',
+  text = 'Précisez votre besoin et le lieu d’intervention.',
+  ctaLabel = 'Décrire mon projet',
+  ctaHref = '/contact',
+} = Astro.props;
+---
+<section class="closing on-dark" aria-labelledby="closing-h">
+  <div class="wrap closing__inner">
+    <div class="closing__text">
+      <h2 class="h2" id="closing-h">{heading}</h2>
+      <p class="lead closing__p">{text}</p>
+      <a class="btn btn--primary" href={ctaHref}>{ctaLabel}<span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <div class="closing__motif"><RoutingMotif variant="panel" /></div>
+  </div>
+</section>
+
+<style>
+  .closing { padding-block: var(--s-7); }
+  @media (min-width: 768px) { .closing { padding-block: var(--s-8); } }
+  .closing__inner { display: grid; gap: var(--s-6); align-items: center; }
+  @media (min-width: 768px) { .closing__inner { grid-template-columns: 7fr 5fr; } }
+  .closing__p { margin-block: var(--s-4) var(--s-5); color: #C3C9D1; }
+  .closing__motif { display: none; }
+  @media (min-width: 768px) { .closing__motif { display: block; justify-self: end; width: 100%; max-width: 380px; --c-ink: #C3C9D1; --c-rule: #2A323B; --c-bg: #0F1419; } }
+</style>
